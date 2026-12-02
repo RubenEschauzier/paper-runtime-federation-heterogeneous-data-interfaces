@@ -52,6 +52,12 @@ A seed whose constant is an object is trickling.
 We therefore only use a bind join for sufficiently small ($\leq$ 500 matches) one-shot seeds and send the star sub-query without a VALUES clause otherwise.
 When the star is bound on its subject, we only send values within the namespace of the source.
 
-These optimizations require VALUES and OPTIONAL clauses.
-For interfaces that only accept BGPs, such as materialized views, we do not use bind joins.
+Futhermore, we push the filters of the query into the sub-query sent to a composite source,
+following the standard filter pushdown rules of SPARQL~\cite{schmidt2010foundations}. 
+meaning a filter is pushed when all its variables are bound by the patterns of the sub-query. 
+The filter is kept in the local plan, so pushdown only reduces what the source returns and does not change the results.
+
+
+These optimizations require VALUES, FILTERS, and OPTIONAL clauses.
+For interfaces that only accept BGPs, such as materialized views, we do not use bind joins or filter pushdown.
 Instead, we send the star and the star with its attached patterns as two separate BGPs.

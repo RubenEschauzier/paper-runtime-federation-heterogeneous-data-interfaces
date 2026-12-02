@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex build/main"] 1796233823.90376 "build/main.aux" "build/main.bbl" "build/main" 1796233824.00365 0
+["bibtex build/main"] 1796239220.19166 "build/main.aux" "build/main.bbl" "build/main" 1796239265.50987 0
   "./ACM-Reference-Format.bst" 1786901164 94292 6c9c536013d461258ea4a4813fe90aa8 ""
-  "./references/references.bib" 1796233823.73653 14573 00a0714ce6c1cd80075fc25d4b3b6c27 ""
-  "build/main.aux" 1796233817.60861 11410 825f9ebd8833bba92b6a9008a8aa970c "pdflatex"
+  "./references/references.bib" 1796239140.98331 14573 00a0714ce6c1cd80075fc25d4b3b6c27 ""
+  "build/main.aux" 1796239265.23884 11520 c170553ac666cbd2ff7e6bd078375e16 "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1796233816.77167 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1796233824.0037 0
+["pdflatex"] 1796239264.40445 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1796239265.51 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1796233796.12788 12667 cd2eea38a39e182d84a34e4dd091239d ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
@@ -252,9 +252,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1786907154 121874 ab3e7308484eb2be849a0198603b06c5 ""
-  "build/main.aux" 1796233817.60861 11410 825f9ebd8833bba92b6a9008a8aa970c "pdflatex"
-  "build/main.bbl" 1796233823.99037 10585 ba8f6f3a18bad1cea1e4e0c91b2ad56b "bibtex build/main"
-  "build/main.out" 1796233817.60961 3038 94d1b8ae5e57a7c14f148b83b3919329 "pdflatex"
+  "build/main.aux" 1796239265.23884 11520 c170553ac666cbd2ff7e6bd078375e16 "pdflatex"
+  "build/main.bbl" 1796239220.26185 11022 4e589b98e77fbcd2d345b4a6aec9f74c "bibtex build/main"
+  "build/main.out" 1796239265.23984 3033 5a88bea202e3527c3bf3a1a37b40981a "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/parallel-routing.pdf" 1791964957.96206 12730 369fd02e22eec86e2070c55f16235cbc ""
   "figures/static-plan.pdf" 1791811189.91776 9706 cad0494120b61a5a4e4fc424a4d65523 ""
@@ -262,7 +262,7 @@
   "main.tex" 1796233796.12788 12667 cd2eea38a39e182d84a34e4dd091239d ""
   "reviewing.tex" 1789552718.0583 980 d51272bd43b3bc8006ca62ad1404a4e2 ""
   "sections/appendix/proofs.tex" 1791989679.33432 3435 fc62382361c2b4748fe813f01cdea03a ""
-  "sections/methodology//bound_composite_queries.tex" 1796233552.92058 3531 1635bceb3f1ae989ff27f13dffe0b7dd ""
+  "sections/methodology//bound_composite_queries.tex" 1796239264.23684 3956 8842758e79488b499f00a8d64ae86036 ""
   "sections/methodology/adaptive_planning.tex" 1796233611.21714 7728 f54adb6b8505eef3f48acf058ab6aa34 ""
   "sections/methodology/claims.tex" 1791964957.96337 9843 d1c3762990b9b83c4e3012594f0c71ff ""
   "sections/methodology/discovery_settings.tex" 1794393266.44126 15037 f5497f98f02bf9b3f23b929d37ede0b1 ""
