@@ -1,0 +1,57 @@
+\subsection{Bound Composite Sources}
+\todo{
+We need talk about the general case of binding and cycles:
+Take your chain:
+Constant at the start, as a subject $(<x> p1 ?b . ?b p2 ?c …)$: the values flow forward through subjects, and every sub-query can be bound in turn, one source per value.
+Constant at the end, as an object $(… ?f p6 "X")$: the values must flow backwards, entering each sub-query through its object. The values are trickling from the first step, so the rule says don't bind. 
+Chain requires a spanning tree from the cycle and then do the normal binding routine. Also implement that }
+
+Composite sub-queries often lack a selective pattern of their own.
+In the query of Listing~\ref{lst:extended}, the star on ?s is unselective on its own.
+Only the literal attached to ?o3 is selective.
+Sending the star and the chain separately to a composite source gains little over local processing.
+
+\begin{lstlisting}[captionpos=b, caption=A star with a selective attached pattern, label=lst:extended,
+   basicstyle=\ttfamily,frame=single]
+SELECT * WHERE {
+   ?s rdf:type ?o1 .
+   ?s foaf:knows ?o2 .
+   ?s foaf:topic_interest ?o3 .
+   ?o3 foaf:accountName "42" .
+}
+\end{lstlisting}
+
+Sending the whole query to a composite source is only correct when the source holds all triples of an answer.
+Under namespace claims this fails whenever ?o3 lies outside the namespace of the source.
+We therefore send the patterns attached to the objects of the star in the same request, as an OPTIONAL.
+A row whose ?o3 lies in the source's namespace is then answered in full by the source.
+Any other row is kept as a star row and joined with the attached patterns locally, so no results are lost.
+However, the OPTIONAL does not make the server-side join more selective.
+
+When the selective pattern lies in a different composite source than the star, a single request cannot answer the query.
+In Listing~\ref{lst:bound}, the interests of Alice fall in the namespace of one composite source, while the documents are spread over others.
+Here we use a \emph{bind join}~\cite{haas1997optimizing,schwarte2011fedx}.
+We first obtain the bindings of ?t from the source of Alice and then pass them to the star sub-query through a VALUES clause.
+We call this selective sub-query the \emph{seed}.
+
+\begin{lstlisting}[captionpos=b, caption=A star with a seed in another composite source, label=lst:bound,
+   basicstyle=\ttfamily,frame=single]
+SELECT * WHERE {
+   <https://alice> foaf:topic_interest ?t .
+   ?doc foaf:primaryTopic ?t .
+   ?doc rdf:type ?type .
+   ?doc dct:creator ?a .
+}
+\end{lstlisting}
+
+In discovery-based federation, a bind join does not always improve performance.
+Every newly discovered source can supply new seed values, and every new value requires another request to each composite source bound so far.
+We call such a seed \emph{trickling}.
+A seed whose constant is a subject is \emph{one-shot}, as its values come from the one source whose namespace holds that subject and arrive at once.
+A seed whose constant is an object is trickling.
+We therefore only use a bind join for sufficiently small ($\leq$ 500 matches) one-shot seeds and send the star sub-query without a VALUES clause otherwise.
+When the star is bound on its subject, we only send values within the namespace of the source.
+
+These optimizations require VALUES and OPTIONAL clauses.
+For interfaces that only accept BGPs, such as materialized views, we do not use bind joins.
+Instead, we send the star and the star with its attached patterns as two separate BGPs.

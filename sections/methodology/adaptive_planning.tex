@@ -1,4 +1,7 @@
 \subsection{Adaptive Query Planning with Composite Sources}
+\todo{We've moved to virtual composite sources, no longer requiring a duplication of tuples
+but we now require that when a tuple is joined with a binding in a composite source its also joined
+with the composite source. We need to see wehat remains of this section and what gets simplified.}
 \label{sec:planning}
 Theorem~\ref{th:claim-delegation} shows that a sub-query can be delegated correctly at any
 time. We now turn to \emph{how} an engine uses such delegations. Composite sources are discovered while

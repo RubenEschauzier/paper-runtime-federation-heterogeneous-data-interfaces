@@ -31,6 +31,21 @@ is always measured against this reference answer, never against the universe $\D
 sources that are never reached cannot contribute to it.
 \end{definition}
 
+\todo{Discovery through services and composites (found in the FedShop-discovery debug runs,
+2026-11-11). $\disc_B(d, \dataf(d))$ assumes the engine sees all of $d$'s data, which holds for a
+document but not for a SPARQL source or a composite: the engine only sees the \emph{answers} to the
+sub-queries it sends. Make explicit that for such sources discovery applies to the returned
+bindings, e.g.\ $\disc_B(d, \text{answers of } d)$, and that an engine which takes a source's
+documents as covered by its service must extract links from the service's answers instead.
+Otherwise what the engine can reach is smaller than $\reach_B(W)$ and answers are incomplete
+w.r.t.\ the reference answer. Observed: with derived resources, IRIs returned by \emph{known}
+endpoints (per-triple-pattern GET queries) were never dereferenced, while results of
+\emph{discovered} composites (POST) were. q06: my shop's product IRIs never lead to the brands
+(0/15 results, 3 documents fetched). q07: all 7 missing reviewers wrote at the known by-day review
+site (20/48). q15: the 8 missing rows are exactly those from known by-day sites (18/26). Plain
+traversal finds the full answer for all three. Fix in the engine (link extraction over known
+sources' bindings) and state the requirement here, next to the correctness theorem.}
+
 \noindent
 
 Given this definition, we recover the traditional federated query processing setting,
