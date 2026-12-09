@@ -1,5 +1,138 @@
-The database community increasingly considers federated settings 
-where providers keep their raw data and publish derived summaries instead,
-e.g., dataset profiles for table augmentation search~\cite{behme2026fedaugment}. 
-This has
-derived resources apply this idea to query answering over decentralised pods
+% Draft notes this version was written from: notes/introduction-draft-notes.tex
+
+\todo{Rewrite the intro a bit once the later sections are settled: it promises results that are
+still open (``no solution produced twice'' in the planning section, claim-status lookup in
+Remark~\ref{rem:claim-lookup}) and its numbers come from the runs of 2026-12-04. 
+My note: Claudisms gotta go I gotta clean this text up}
+
+\todo{Expected reviewer attacks; make sure the paper answers each:
+(1)~Shallow theory: Theorem~\ref{th:undetermined} is a two-source adversary argument and the
+delegation theorem is short. Answer with the necessity result (todo in the monotonicity section)
+and a proof that the routing produces every solution exactly once.
+(2)~Baselines: only configurations of our own engine. Add an external federated engine (FedX) in
+a setting where it can run, all endpoints known upfront.
+(3)~Absolute performance: Comunica is a JavaScript research engine; argue the gains come from
+fewer requests and earlier results, not from the engine.
+(4)~Modest average gains (1.2--2$\times$): lean on the free adoption (no slower result arrival
+without endpoints) and on the impossibility result, not on the numbers.
+(5)~Positioning: the implementation is link traversal over CSS; describe the setting generically
+in the system section.
+(6)~Assumptions: Skolemised sources, disjoint claims, namespace aggregation; the overlap section
+is empty.
+(7)~Unfinished parts: related work, system section, results, and the planning section still describes
+the design before virtual composites.}
+
+Queries are increasingly answered over federations whose members are not known in advance.
+The database community considers settings in which providers keep their raw data and publish
+something derived from it instead, such as dataset profiles for table augmentation
+search~\cite{behme2026fedaugment} or query interfaces ranging from plain documents to
+services answering conjunctive queries~\cite{van2024granular,chirkova2012materialized}.
+Consumers find these providers as they go, through references in the data, registries, or
+search, as they do in data spaces and data markets~\todo{cite}. AI agents acting for their
+users make this setting pressing: an agent comparing offers needs data that is structured,
+current, and attributable to whoever published it, from providers it may never have queried
+before.
+
+Consider an agent asked for the cheapest in-stock offer of a given product from a store rated
+at least four stars. Thousands of web shops publish product, offer, and review data as
+schema.org markup~\todo{cite Web Data Commons}. The user knows a handful of these stores. The
+manufacturer, the other resellers that carry the product, and the review sites that rate those
+resellers must be \emph{discovered} while the query runs: through references in the data
+itself (an offer names its seller, a product its manufacturer), or through registries and
+search tools. Some providers expose a query endpoint, most only publish documents. Which
+sources take part, and which sub-queries each can answer, is thus known only during
+execution. We call this setting \emph{runtime federation}.
+
+Runtime federation breaks the optimization that makes federated query processing pay off.
+A federated engine sends a sub-query whose patterns only one source can match to that source
+as a whole, so its joins run at the source and only its results cross the
+network~\cite{schwarte2011fedx,stolpe2015logical}. Whether this is correct depends on every
+\emph{other} source, as a single matching triple elsewhere can complete a join the delegated
+sub-query misses. A classical federation has fixed members and checks this before execution,
+with \textsf{ASK} queries or statistics~\cite{schwarte2011fedx,saleem2014hibiscus}. We show
+that in runtime federation it cannot be decided at all: as long as any discovered source is
+unread, two states the engine cannot tell apart disagree on whether a delegation is correct
+(Theorem~\ref{th:undetermined}). Discovery over thousands of sources rarely completes before
+the user needs an answer, so a correct engine can only delegate single triple patterns, which
+distribute over sources, and forgoes join pushdown altogether.
+
+Runtime federation also changes what the answer to a query should be. In an open federation
+any source can state anything about anything: a reseller republishes outdated
+specifications, a price aggregator copies offers, a competitor marks a product as out of
+stock. Standard query semantics takes the union of all sources, so each statement is equally
+``true'', and a complete engine is even obliged to look for them. That it matters \emph{who}
+may speak about a resource is well known. Authoritative reasoning accepts statements about a
+term only from the source its IRI dereferences to~\cite{hogan2009authoritative}; authority
+classes restrict answers by where each triple was retrieved~\cite{harth2012completeness};
+subweb specifications let publishers and consumers declare which sources to trust for
+what~\cite{bogaerts2021subweb}; and completeness statements let a source declare that it
+holds every answer to a pattern~\cite{levy1996complete,darari2013completeness}. These works
+use authority to filter data or to bound the search for it. None uses it to plan queries.
+
+Our central observation is that the two problems share a solution. If one source is the only
+accepted source for a region of the data, as a manufacturer is for the specifications of its
+products, then no other source, discovered or not, can contribute to that region. A sub-query
+over it can therefore be delegated to that source the moment it is found. Authority, a
+question of whose statements count, provides exactly the guarantee a federation needs to push
+joins down when its members are not known in advance.
+
+Theorem~\ref{th:undetermined} implies that any engine pushing joins down to sources found at
+runtime must answer under a semantics other than the standard one; the question is which. We
+propose \emph{claim semantics}. A source that aggregates data, such as an endpoint over a
+store's documents, may \emph{claim} a region of the data. The setting, not the source, decides
+which claims are admissible; here, a source may claim only resources in its own namespace, so
+no source can take over another's data. Queries are answered as if every admissible claim were
+exclusive. Like the closed-world assumption, this is a rule for answering queries, not an
+assertion about the data. Claims are a form of authority in the sense of the works above, so
+claim semantics keeps the statements they protect against out of the answer; what is new is
+that the same claims make delegation correct. It changes the answer only where a source has claimed something:
+without claims, claim semantics is the standard semantics. In database terms, claims are a
+horizontal partitioning of the data that the sources declare themselves and that the engine
+discovers during execution, without any global catalogue of it. Declaring a claim costs a
+provider nothing beyond its own address, and sources that declare nothing take part as
+before. Although we present our results for RDF, they hold for conjunctive queries over any
+federation whose sources can be addressed. Under claim semantics, delegating any
+sub-query to a claimant is correct, and this is established as soon as the claimant is
+retrieved, whatever remains undiscovered (Theorem~\ref{th:claim-delegation}). The price is
+monotonicity: discovering a claim can invalidate a result already produced. We show this is
+inherent to delegation under incomplete discovery, and confined to statements a source makes
+about resources in another source's namespace.
+
+Correct delegation is not yet fast delegation. Claimants are discovered mid-query, so their
+answers must be integrated into a plan that is already running and holds intermediate state.
+A static plan cannot absorb a join it did not plan for; an eddy~\cite{avnur2000eddies}
+scatters the state of a pattern over operators according to past routing
+decisions~\cite{deshpande2004lifting}; and running alternative plans in
+parallel~\cite{wei2024rome,justen2024polar} requires fixing upfront a set of plans that grows
+combinatorially with the sources that might be found. We build on State
+Modules~\cite{raman2003using}, which keep exactly one state per input, so a claimant found at
+runtime simply becomes a new input of the running plan.
+
+\noindent In summary, we make the following contributions:
+\begin{itemize}
+  \item We formalize runtime federation and prove that correct delegation of conjunctive
+    sub-queries is undetermined until discovery completes, which rules out join pushdown under
+    the standard semantics (Section~\ref{sec:authority}).
+  \item We introduce claim semantics, prove that delegation to a claimant is correct under
+    incomplete discovery, characterize the loss of monotonicity this entails, and instantiate
+    claims by namespaces, showing which sub-query shapes benefit
+    (Section~\ref{sec:namespace-claims}).
+  \item We present an adaptive execution strategy that integrates sub-query answers from
+    sources discovered at runtime into a running plan, using State Modules with exclusion masks
+    so that no solution is produced twice, together with a rule for when a delegated sub-query
+    should be bound to values already known (Section~\ref{sec:planning}).
+  \item We implement our approach in the open-source engine Comunica~\cite{taelman2018comunica}
+    and evaluate it on FedShop~\cite{dang2023fedshop}, turned into a runtime-federation
+    benchmark. Our approach delivers the first 10\% of the answer up to 6.7$\times$ sooner
+    (1.34$\times$ on average) than per-pattern delegation, the best a correct engine can do
+    without claims, and the complete answer up to 11.5$\times$ sooner (1.96$\times$ on
+    average) than an engine that uses no endpoints. When no source exposes an endpoint,
+    results arrive as fast as without our approach, so providers can adopt it
+    incrementally.~\todo{Update to the final FedShop runs; see the endpoint-coverage note in
+    the evaluation.}
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} discusses
+related work, Section~\ref{sec:authority} formalizes runtime federation and introduces claim
+semantics, Section~\ref{sec:planning} presents our execution strategy, and Section~\todo{ref}
+evaluates it.

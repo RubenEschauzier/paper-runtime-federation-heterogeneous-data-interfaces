@@ -1,0 +1,220 @@
+To evaluate the merit of the system, we will use two benchmarks. 
+First, Solidbench~\cite{taelman2023structural}, the standard discovery-based querying benchmark simulating 
+a social media application.
+Second, the federated query benchmark FedShop~\cite{dang2023fedshop} but converted to a hybrid discovery and federation design. 
+Finally, we will run micro-benchmarks to evaluate aspects of query performance in isolation to give insight into where composites
+source can and cannot help. 
+
+We compare three configurations of the same engine to isolate algorithmic differences from implementation details.
+\emph{Traversal-only} follows links and uses the STeMs~\cite{raman2003using} and never uses a composite source.
+\emph{Pattern-only} also sends single triple patterns to the composite sources it discovers, 
+the best a correct engine can do without claims (Theorem~\ref{th:undetermined}).
+\emph{Composite sources} delegates the sub-queries that claims allow (Section~\ref{sec:planning}).
+Every query instance runs once as warm-up and then 6 times, with a timeout of 180\,s. In addition,
+each HTTP request has a random delay between 70-90 ms.
+
+The benchmark data respects the claims, so claim semantics gives the standard answer
+and for every query instance that completes within the timeout, all configurations return the same answer. 
+Every speedup thus compares engines computing the same answer.
+
+
+All experiments ran on virtual machines of the SLICES-BE testbed 
+(KVM, 8 vCPUs of an Intel Xeon Silver 4309Y at 2.8 GHz, 31 GiB RAM, Ubuntu 24.04, Docker 29). 
+Each engine runs in a Docker container limited to one CPU core (a CPU quota of 100\%),
+with an 8\,GiB heap limit for Node.js (\texttt{--max-old-space-size=8192}).
+
+\subsection{Benchmarks}
+\paragraph{SolidBench}
+The benchmark is based on the LDBC SNB benchmark~\cite{erling2015ldbc} data. It then fragments the data into several data stores
+which can be accessed as hypermedia documents. The starting point for discovery is given by a single IRI in the queries, thus
+this benchmark is discovery-only. To facilitate composite sources we augment each data store with a BPG-answering service.
+We generate using the default scale factor = 0.1, which generates 158.233 RDF files over 1.531 data stores with a 
+total of 3.556.159 triples across all stores. This makes each store very small, with merely thousands of triples in each store.
+The Solid server, with the BGP-answering services, is limited to one core.
+
+\paragraph{FedShop-discovery}
+We use FedShop~\cite{dang2023fedshop} as a base. We then convert it into a hybrid federation and
+discovery benchmark based on the same data generator and query templates.
+The discoverable document server and Virtuoso endpoints share 2 cores, while the known endpoints get 2 cores.
+\todo{Explain here more}
+
+
+\subsection{Results on SolidBench and FedShop}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/solidbench/headline-workload-solidbench.pdf}
+    \caption{SolidBench answers proportion delivered over time.}
+    \label{fig:solidbench-headline}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/fedshop-full/headline-workload-fedshop-full.pdf}
+    \caption{FedShop-discovery: answers proportion delivered over time.}
+    \label{fig:fedshop-headline}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/solidbench/class-ratios-composite-sources-solidbench.pdf}
+    \caption{SolidBench: speedup per query instance.}
+    \label{fig:solidbench-classes}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/fedshop-full/class-ratios-composite-sources-fedshop-full.pdf}
+    \caption{FedShop-discovery: speedup per query instance.}
+    \label{fig:fedshop-classes}
+  \end{subfigure}
+  \caption{Answer delivery on SolidBench and FedShop-discovery. (a, b)~Fraction of the answer delivered
+  over time, relative to the total time of pattern-only (geometric mean over query instances). Arrows mark
+  the speedup of composite sources over pattern-only at 10\%, 50\% and 100\% of the answer. Shaded
+  bands are the noise between repetitions. (c, d)~Speedup of composite sources over pattern-only in result
+  arrival rate per query instance (log scale), grouped into instances that are slower, within $\pm$10\%,
+  or faster. Hollow markers are bound instances, whose answer never completed.}
+  \label{fig:full-results}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics{figures/results/scaling/scaling-legend.pdf}\\[0.2em]
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-pod-size.pdf}
+    \caption{Store size.}
+    \label{fig:scaling-size}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-n-pods.pdf}
+    \caption{Number of stores.}
+    \label{fig:scaling-count}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-endpoints-vs-pattern-only.pdf}
+    \caption{Endpoints, vs.\ pattern-only.}
+    \label{fig:scaling-endpoints-pattern}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-endpoints-vs-traversal-only.pdf}
+    \caption{Endpoints, vs.\ traversal-only.}
+    \label{fig:scaling-endpoints-traversal}
+  \end{subfigure}
+  \caption{Speedup of composite sources on FedShop-discovery when scaling the data stores (log scales), to the
+  first 10\%, half and the whole answer: geometric mean over query instances, with its 95\% bootstrap interval.
+  Answers that never arrive count at the timeout. (a, b)~Size and number of data stores, relative to the
+  default generation, against pattern-only. (c, d)~Percentage of discovered publishers with an
+  endpoint, against pattern-only and traversal-only.}
+  \label{fig:scaling}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/fedshop-full/load-average-fedshop-full.pdf}
+    \caption{FedShop: average load (cores).}
+    \label{fig:fedshop-load-average}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/fedshop-full/load-cpu-time-fedshop-full.pdf}
+    \caption{FedShop: CPU time (s).}
+    \label{fig:fedshop-load-cpu}
+  \end{subfigure}
+
+  \vspace{0.5em}
+  \begin{subfigure}[t]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/solidbench/load-average-solidbench.pdf}
+    \caption{SolidBench: average load (cores).}
+    \label{fig:solidbench-load-average}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/solidbench/load-cpu-time-solidbench.pdf}
+    \caption{SolidBench: CPU time (s).}
+    \label{fig:solidbench-load-cpu}
+  \end{subfigure}
+  \caption{Server-side cost per query instance on FedShop-discovery and SolidBench (log scales).
+  Hollow markers are instances in which a repetition timed out.}
+  \label{fig:load}
+\end{figure}
+
+
+Figures~\ref{fig:solidbench-headline} and~\ref{fig:fedshop-headline} compare the workloads: per instance,
+we express when the answer arrives as a fraction of the total time of pattern-only, and take the geometric
+mean over instances. Answers that never arrive count at the timeout, which makes the speedups lower bounds.
+On both benchmarks composite sources delivers the answer sooner than pattern-only, but the average gain is
+modest. On SolidBench it is 1.08$\times$ to the first 10\%, 1.09$\times$ to
+half and 1.14$\times$ to the whole answer (Figure~\ref{fig:solidbench-headline}); on FedShop 1.34$\times$,
+1.34$\times$ and 1.21$\times$ (Figure~\ref{fig:fedshop-headline}).
+Against traversal-only the gain is larger: 1.48$\times$ to the first 10\% and at least 1.95$\times$ to the whole
+answer on SolidBench, and 1.52$\times$ and at least 2.02$\times$ on FedShop. 
+On SolidBench pattern-only is itself faster than traversal-only, as every data store has an endpoint.
+\todo{Mention drastically reduced number of request as reason for speedup}
+
+Figures~\ref{fig:solidbench-classes} and~\ref{fig:fedshop-classes} show where the modest averages come from.
+Most instances do not benefit ($< 10 \%$ difference) from composite sources: 48 of 62 on SolidBench and 42 of 78 on FedShop. The
+instances that do benefit gain a lot: 13 on SolidBench gain up to 7.5$\times$ in result arrival rate, and 31 on
+FedShop up to about 4$\times$. Only 1 instance on SolidBench and 5 on FedShop get slower.
+\todo{Say which query shapes benefit (structure analysis), so the reader knows when to expect a gain. 
+this is important to show we can predict the type of query that we benefit from}
+
+Figure~\ref{fig:load} shows the cost on the server side. On FedShop, composite sources puts a slightly
+higher average load on the servers than pattern-only (1.12$\times$), and traversal-only a lower one (0.90$\times$),
+but traversal-only spends the most server CPU time in total (3.0$\times$ that of pattern-only, against 1.13$\times$ for
+composite sources), as its queries run much longer. SolidBench shows the same: composite sources uses
+1.16$\times$ the server CPU time of pattern-only, traversal-only 1.94$\times$.
+Thus, on both benchmarks the queries that benefit from composite sources gain a lot, at a small server-side
+cost compared to pattern-only.
+
+\todo{Evaluate if caching changes this}
+\todo{Add FedX baseline and mention that the existing state-of-the-art discovery-based engine implementation 
+(without adaptive) is MUCH slower and not considered }
+
+\subsection{Scaling FedShop}
+To evaluate the scaling characteristics of our method, we scale FedShop-discovery along three axes: the size of the
+data stores, their number, and the fraction of stores that expose an endpoint.
+For store size and count we regenerate the data at every point, so the query instances differ between points;
+we only compare configurations within a point. Every instance runs once as warm-up and then 3 times, with a
+timeout of 180\,s. Figure~\ref{fig:scaling} shows the speedup of composite sources at every point, computed as in
+Figure~\ref{fig:full-results}.
+
+\paragraph{Store size}
+We scale the data per store from 0.5$\times$ to 4$\times$ (1.0M to 7.4M triples), keeping about 1,480 stores.
+The gain of composite sources grows with the size of the stores (Figure~\ref{fig:scaling-size}): from 1.19$\times$
+to 1.62$\times$ to the first 10\%, and from 1.13$\times$ to 1.25$\times$ to the whole answer.
+\todo{Explain why (e.g., more matches per triple pattern for pattern-only to transfer and join); check before claiming.}
+
+\paragraph{Store count}
+We scale the number of stores from 0.5$\times$ to 4$\times$ (990 to 4,240 stores), keeping the data per store.
+Up to 2$\times$ the gain is constant at about 1.16$\times$ to the whole answer (Figure~\ref{fig:scaling-count}).
+At 4$\times$ pattern-only times out on 23 of 80 instances and composite sources on none, so the gain is at least
+1.84$\times$ to the whole answer and 1.92$\times$ to the first 10\%.
+
+\paragraph{Endpoint coverage}
+We vary the fraction of discovered publishers that expose an endpoint from 0\% to 100\% on the same data. Traversal-only
+never queries a publisher's endpoint, so we run it once, at 0\%.
+Against pattern-only (Figure~\ref{fig:scaling-endpoints-pattern}), the gain to the whole answer appears from
+75\% (1.09$\times$) and reaches 1.21$\times$ at 100\%, the same as on the full benchmark; the first 10\% already
+arrives sooner from 25\%. Against traversal-only (Figure~\ref{fig:scaling-endpoints-traversal}), the gain grows
+steadily, from 1.09$\times$ at 25\% to 1.94$\times$ at 100\% to the whole answer.
+Without any endpoints composite sources degrades gracefully to traversal-only performance: it delivers the whole
+answer 4\% later (0.96$\times$) and the first 10\% 8\% later (0.92$\times$), an overhead it shares with
+pattern-only (1.02$\times$ between the two).
+Thus, in hybrid federation settings using composite sources is worthwhile as soon as some data stores expose endpoints.
+\todo{The intro says results then arrive ``as fast as without our approach''. True against pattern-only
+(0.996$\times$ to the first 10\%, 1.02$\times$ to the whole answer), not quite against traversal-only
+(0.92$\times$, 95\% CI 0.87--0.99, and 0.96$\times$, CI 0.91--1.00). Align the intro.}
+
+\subsection{Micro-benchmarks}
+As this benchmark
+is discovery only without endpoints we augment it with a BGP-answering service for each discoverable data store.
+For the second benchmark 
+

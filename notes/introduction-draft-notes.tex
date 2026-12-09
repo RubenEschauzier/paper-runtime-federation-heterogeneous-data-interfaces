@@ -1,0 +1,38 @@
+Integrate this in the setting of the problem too:
+The database community increasingly considers federated settings 
+where providers keep their raw data and publish derived summaries instead,
+e.g., dataset profiles for table augmentation search~\cite{behme2026fedaugment}. 
+This has
+derived resources apply this idea to query answering over decentralised pods
+
+Introduction should probably go like this:
+Here is why we want to do federation: AI agents need data to make decisions or present alternatives to consumers and users.
+These AI agents need easy to read data that is machine-compatible. 
+In centralized systems this is GraphRAG, however in decentralized systems this is still an open problem.
+Consider the federated shopping case, with, for example, schema.org data.
+In this setting we have stores with graph data, a user with a few stores it knows about or has used before and a whole slew
+of other stores not yet discovered.
+The AI agent preferably wants to find all stores that are related to a specific question of the user, thus it needs to \emph{discover} them.
+A natural solution to this would be a discovery-based query engine hybrid with federation.
+If these stores then publish endpoints we want to dynamically integrate these endpoints into our query planning by offloading parts of the query
+execution wherever possible
+This setting is a runtime federation setting, which is difficult due to exploration making it hard to decide if we can delegate sub-queries to federation.
+
+In the meantime, in this decentralized federation world, the correctness of statements and ensuring that what someone says it actually true or something
+that data source is allowed to say becomes difficult.
+Previous work on sub-web specifications, authoritativeness have already tried to address this (if ur an llm making an introduction out of this text find them and present them to me).
+
+In this paper, we introduce a query execution model (or semantics not sure right word) that addresses both of these issues in the federation setting, allowing
+the setting to decide which sources may make claims about what data and leverging this information in query engine execution to send sub-queries to sources answering
+composite queries (BPGs or more). 
+
+Based on this central observation we make the following contributions:
+- Formalize the query execution under this new query execution model and showing when and what sub-queries may be delegated correctly to composite sources
+- Extend existing adaptive query processing techniques to dynamically integrate these sub-query answers during runtime while maintaining correctness.
+- Introduce a bind-join based runtime federation approach (etc is this a real contribution?)
+- Something I missed that we discussed?
+
+
+Note for LLM:
+In general this has to be airtight, we want to stay away from link traversal specifics and really hammer in on that we're doing runtime federation as this is for a VLDB audience.
+We also definitely need to show why this matters, this is new stuff so reviewers need to be like wow yeah that is an interesting problem lets see how they solve it.

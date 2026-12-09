@@ -59,5 +59,7 @@ The filter is kept in the local plan, so pushdown only reduces what the source r
 
 
 These optimizations require VALUES, FILTERS, and OPTIONAL clauses.
-For interfaces that only accept BGPs, such as materialized views, we do not use bind joins or filter pushdown.
+For interfaces that only accept (specific) sub-queries or BGPs, such as materialized views~\cite{chirkova2012materialized,halevy2001answering} 
+and derived resources~\cite{van2024granular}, 
+we do not use bind joins or filter pushdown.
 Instead, we send the star and the star with its attached patterns as two separate BGPs.

@@ -40,7 +40,8 @@
 \lstset{language=SQL,morekeywords={PREFIX,java,rdf,rdfs,url}}
 %% Metadata
 % \title{Adaptive Runtime Federation in Discovery-based Querying}
-\title{Adaptive Runtime Source Discovery in Federated Query Processing}
+% \title{Adaptive Runtime Source Discovery in Federated Query Processing}
+\title{Authority-Based Query Delegation in Runtime Federation}
 
 %% Author block
 %% Anonymized automatically because the 'anonymous' class option is active.
@@ -80,6 +81,7 @@ Your abstract text goes here. Keep it concise, focused on the core database or d
 
 \section{Introduction}
 
+\input{sections/introduction/introduction.tex}
 \input{sections/related_work/related_work.tex}
 
 \section{Methodology}
@@ -117,21 +119,11 @@ and link traversal.
 
 
 \section{Evaluation}
-TODO: How do we deal with FILTER pushdown into composite resources.
-Is that allowed, when is it when isn't it? Use literature on federated query
-processing
-Anapsid does this!
-Read: 
- In
-case that the filter expression contains
-variables that are resolved by the same
-source, ANAPSID ships the evaluation
-of the filter to the endpoint thus reducing
-the amount of data transmitted over the
-network
 
-TODO: Ensure correctness of multiple composite resources!!
+\input{sections/evaluation/evaluation.tex}
 
+
+\section{Conclusion}
 \todo{Setup, the setting is linked documents, not Solid: CSS is only the server we use. So no
 separate description resources: what a publisher says about its dataset is in the data. (1)~Every
 document links to its publisher's dataset, \texttt{<vendor13/Product42> void:inDataset <vendor13/>}
@@ -147,12 +139,6 @@ prefetching \texttt{.meta} of the seeds' containers (both assume Solid's url lay
 this in the paper as: documents link to their publisher's VoID dataset description. Open: whether
 plain traversal also follows \texttt{void:inDataset} (one request per publisher; it reaches roots
 through \texttt{pim:storage} and \texttt{ldp:contains} anyway).}
-
-\todo{Correctness: report recall and precision against the reference answer for every
-run, not only time and requests. Derived resources returned incomplete answers (q06 0/15, q07
-20/48, q15 18/26) because links in known endpoints' answers were not followed; see the
-TODO note under Definition~\ref{def:reach}. Fix before measuring; a fast but incomplete answer
-would flatter the method.}
 
 \todo{Second benchmark: real webshop data (Web Data Commons, schema.org Product/Offer/Review
 markup from Common Crawl). Avoid ``real data, but we edited it until it worked'' by separating
@@ -190,7 +176,6 @@ product categories. If overlap between sites is too sparse for joins, drop the i
 markup is noisy, and endpoints and discovery tools are modelled; the data itself is untouched.}
 Experiments: 
 - Full benchmark and abalations
-- Client-scaling test (find server-side usage and client-side scaling behavior)
 - Test query with increasing pod depth to find answer
 - Query where linear is fastest to delegate with single pod 
 (show star-only fails and cost-based fails)
