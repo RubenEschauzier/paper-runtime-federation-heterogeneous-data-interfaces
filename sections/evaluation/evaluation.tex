@@ -10,6 +10,11 @@ We compare three configurations of the same engine to isolate algorithmic differ
 \emph{Pattern-only} also sends single triple patterns to the composite sources it discovers, 
 the best a correct engine can do without claims (Theorem~\ref{th:undetermined}).
 \emph{Composite sources} delegates the sub-queries that claims allow (Section~\ref{sec:planning}).
+We use traversal-only as a strong baseline, as STeMs deliver the whole answer at least 1.9$\times$ sooner than
+Comunica's default join optimizer, the zero-knowledge heuristic~\cite{hartig2011zero}, on SolidBench. While on
+FedShop-discovery the default join does not complete 57 of 78 instances within the timeout.
+
+
 Every query instance runs once as warm-up and then 6 times, with a timeout of 180\,s. In addition,
 each HTTP request has a random delay between 70-90 ms.
 
