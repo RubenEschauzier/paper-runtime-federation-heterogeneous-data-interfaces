@@ -66,8 +66,10 @@ aggregator part of $\reach_B(W)$, so the outcome agrees with the answer under cl
 engine that resolves the status of every non-local triple before using it emits only
 solutions that remain valid, at the cost of one lookup per foreign namespace and one
 membership check per non-local triple, rather than a wait for the frontier to empty.
-This mirrors authoritative reasoning, where authority is decided per term by
-dereferencing~\cite{hogan2009authoritative}.~\todo{Mechanism for advertising a
+This mirrors authoritative reasoning~\cite{hogan2009authoritative} and the authoritative
+lookup of \citet{harth2012completeness}, which dereference the document of a term to decide
+whether a triple about it counts. The lookup here targets the aggregator of a namespace
+rather than the document of a single IRI.~\todo{Mechanism for advertising a
 composite, and for establishing that none exists: storage description, link header?}
 \end{remark}
 
@@ -95,7 +97,10 @@ Subject-determined claims make the claim status of a matched triple a function o
 binding of its subject. For a star whose patterns share the subject variable $?s$, all
 triples matched by a solution $\mu$ have subject $\mu(?s)$, so either $c$ claims all of
 them or none. The star is therefore claim-uniform for every composite, whatever the data,
-and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in S_c$. Patterns with distinct
+and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in S_c$. Under the subject
+authority of \citet{harth2012completeness} such a star is not completely answerable, as no
+pattern binds $?s$ to an IRI that identifies the authoritative document. A composite that
+aggregates its namespace removes this obstacle for the subjects it claims. Patterns with distinct
 subject variables, as in chains, admit mixed solutions.
 
 \todo{Formalise when the base plan recognises results that $c$ already supplies, under

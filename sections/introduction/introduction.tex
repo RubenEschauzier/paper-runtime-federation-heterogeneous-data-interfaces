@@ -66,31 +66,20 @@ pushdown altogether.
 % FROM HERE HAVE TO REWRITE STILL % 
 
 Runtime federation also changes what the answer to a query should be. In an open federation,
-any data provider can make any statement, such as reseller republishing outdated
-specifications, price aggregators copying offers, and competitors marking a 
-products as out of stock. Standard (federated) query semantics take the union over all 
-sources, thus treating all statements as equally `true'. 
-
-That it matters \emph{who} may speak about a resource is well known. 
-Authoritative reasoning accepts statements about a
-term only from the source its IRI dereferences to~\cite{hogan2009authoritative}, authority
-classes restrict answers by where each triple was retrieved~\cite{harth2012completeness},
-subweb specifications let publishers and consumers declare which sources to trust for
+any data provider can make any statement, such as resellers republishing outdated
+specifications, price aggregators copying offers, and competitors marking products as out
+of stock. Standard (federated) query semantics take the union over all sources, thus
+treating all statements as equally ``true.'' That it matters \emph{who} may speak about a
+resource is well known. Authoritative reasoning accepts statements about a term only from
+the source its IRI dereferences to~\cite{hogan2009authoritative}, authority classes
+restrict answers by where each triple was retrieved~\cite{harth2012completeness}, subweb
+specifications let publishers and consumers declare which sources to trust for
 what~\cite{bogaerts2021subweb}, and completeness statements let a source declare that it
-holds every answer to a pattern~\cite{levy1996complete,darari2013completeness}.
-
-In an open federation
-any source can state anything about anything: a reseller republishes outdated
-specifications, a price aggregator copies offers, a competitor marks a product as out of
-stock. Standard query semantics takes the union of all sources, so each statement is equally
-``true'', and a complete engine is even obliged to look for them. That it matters \emph{who}
-may speak about a resource is well known. Authoritative reasoning accepts statements about a
-term only from the source its IRI dereferences to~\cite{hogan2009authoritative}; authority
-classes restrict answers by where each triple was retrieved~\cite{harth2012completeness};
-subweb specifications let publishers and consumers declare which sources to trust for
-what~\cite{bogaerts2021subweb}; and completeness statements let a source declare that it
 holds every answer to a pattern~\cite{levy1996complete,darari2013completeness}. These works
-use authority to filter data or to bound the search for it. None uses it to plan queries.
+use authority to decide which data count and, in the case of authority classes, which data
+sources discovery must retrieve. None of them uses it to delegate sub-queries to sources
+that aggregate the data of others.
+
 
 Our central observation is that the two problems share a solution. If one source is the only
 accepted source for a region of the data, as a manufacturer is for the specifications of its

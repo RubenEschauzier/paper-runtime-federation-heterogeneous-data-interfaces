@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex build/main"] 1796906034.30657 "build/main.aux" "build/main.bbl" "build/main" 1796906059.17713 0
+["bibtex build/main"] 1796907913.97246 "build/main.aux" "build/main.bbl" "build/main" 1796908028.31843 0
   "./ACM-Reference-Format.bst" 1786901164 94292 6c9c536013d461258ea4a4813fe90aa8 ""
   "./references/references.bib" 1796898903.60861 17584 2dd3064e644ce3726f9c6418ab042ff3 ""
-  "build/main.aux" 1796906058.87564 20296 78ebbce9a2a6ee89db8d74debf3e456d "pdflatex"
+  "build/main.aux" 1796908028.01553 20463 46fc6360de3d2d326ea43b3130d99c70 "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1796906057.90974 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1796906059.17729 0
+["pdflatex"] 1796908027.01382 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1796908028.31858 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1796899707.80425 11999 1dc533c17fc190176c2289978b1dc6a7 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
@@ -252,9 +252,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1796818683.33101 121874 ab3e7308484eb2be849a0198603b06c5 ""
-  "build/main.aux" 1796906058.87564 20296 78ebbce9a2a6ee89db8d74debf3e456d "pdflatex"
-  "build/main.bbl" 1796906034.39775 20185 8c3ffbf4f8100844e9a66f860054abbc "bibtex build/main"
-  "build/main.out" 1796906058.87612 3849 10da65ad3afbddba85da30f093d60968 "pdflatex"
+  "build/main.aux" 1796908028.01553 20463 46fc6360de3d2d326ea43b3130d99c70 "pdflatex"
+  "build/main.bbl" 1796907914.08347 20483 33d13d0732d9f5edaff1a1c5bd934717 "bibtex build/main"
+  "build/main.out" 1796908028.01653 3849 d16bd0eda1bde646b8c6734380b64a7a "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/parallel-routing.pdf" 1791964957.96206 12730 369fd02e22eec86e2070c55f16235cbc ""
   "figures/results/fedshop-full/class-ratios-composite-sources-fedshop-full.pdf" 1796829718.93427 13671 635f3393f8c186dc7954e9b34cabf4ce ""
@@ -276,16 +276,16 @@
   "reviewing.tex" 1789552718.0583 980 d51272bd43b3bc8006ca62ad1404a4e2 ""
   "sections/appendix/proofs.tex" 1791989679.33432 3435 fc62382361c2b4748fe813f01cdea03a ""
   "sections/evaluation/evaluation.tex" 1796832412.4771 13364 2fdc198452260c0bef272d3c0af9eaef ""
-  "sections/introduction/introduction.tex" 1796906057.73044 11658 d575d0ba4892345de7b6ebb9ffe5b974 ""
+  "sections/introduction/introduction.tex" 1796907809.57799 10875 e3c2ef43ac7c7882e1887cea149c4b38 ""
   "sections/methodology//bound_composite_queries.tex" 1796814451.76661 4081 6f79b32a3e255aa3cf5f00dfdcfae949 ""
   "sections/methodology/adaptive_planning.tex" 1796233611.21714 7728 f54adb6b8505eef3f48acf058ab6aa34 ""
-  "sections/methodology/claims.tex" 1791964957.96337 9843 d1c3762990b9b83c4e3012594f0c71ff ""
+  "sections/methodology/claims.tex" 1796908026.84468 10237 a6fd032fef0c911eea515c4f3adfe463 ""
   "sections/methodology/discovery_settings.tex" 1796831035.44293 14484 e41ef956fb603de63e45fd81c20fb541 ""
-  "sections/methodology/monotonicity.tex" 1791980680.54108 3490 8f9070c19e20556fc10d156613412f09 ""
-  "sections/methodology/namespace_claims.tex" 1794473099.14465 7623 e81059842a05bd67cfc78ac9be35d8c3 ""
+  "sections/methodology/monotonicity.tex" 1796907459.28015 3701 4e353342c644d51f69d6687e7ac615a9 ""
+  "sections/methodology/namespace_claims.tex" 1796907459.31315 8086 0faff25e168eccea288f9e8949cb97cb ""
   "sections/methodology/preliminaries.tex" 1791989471.92131 3247 e58e1f40163226c0935d3465292bb423 ""
   "sections/methodology/query_delegation.tex" 1791989679.33456 5830 f715df0e0469a1f32e2eea2f1eed438e ""
-  "sections/related_work/related_work.tex" 1796899698.06463 523 77e5b6509abbf0f50d2237d546aaf62f ""
+  "sections/related_work/related_work.tex" 1796907986.9438 2285 ca1626be652458f439b826a32bd88e02 ""
   (generated)
   "build/main.aux"
   "build/main.log"
