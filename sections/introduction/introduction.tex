@@ -1,10 +1,5 @@
 % Draft notes this version was written from: notes/introduction-draft-notes.tex
-
-\todo{Rewrite the intro a bit once the later sections are settled: it promises results that are
-still open (``no solution produced twice'' in the planning section, claim-status lookup in
-Remark~\ref{rem:claim-lookup}) and its numbers come from the runs of 2026-12-04. 
-My note: Claudisms gotta go I gotta clean this text up}
-
+\todo{Address readme table or other things}
 \todo{Expected reviewer attacks; make sure the paper answers each:
 (1)~Shallow theory: Theorem\todo{Insert here?} is a two-source adversary argument and the
 delegation theorem is short. Answer with the necessity result (todo in the monotonicity section)
@@ -63,7 +58,6 @@ thousands of sources rarely completes before the user needs an answer, a correct
 can only delegate single triple patterns, which distribute over sources, and forgoes join
 pushdown altogether.
 
-% FROM HERE HAVE TO REWRITE STILL % 
 
 Runtime federation also changes what the answer to a query should be. In an open federation,
 any data provider can make any statement, such as resellers republishing outdated
@@ -81,47 +75,62 @@ sources discovery must retrieve. None of them uses it to delegate sub-queries to
 that aggregate the data of others.
 
 
-Our central observation is that the two problems share a solution. If one source is the only
-accepted source for a region of the data, as a manufacturer is for the specifications of its
-products, then no other source, discovered or not, can contribute to that region. A sub-query
-over it can therefore be delegated to that source the moment it is found. Authority, a
-question of whose statements count, provides exactly the guarantee a federation needs to push
-joins down when its members are not known in advance.
+Our central observation is that the two problems share a solution. If one source is the
+only accepted source for a region of the data, as a manufacturer is for the specifications
+of its products, then no other source, discovered or not, can contribute to that region. A
+sub-query over that region can therefore be delegated to that source the moment it is
+found. Authority, a question of whose statements count, provides the exact guarantee a
+federation needs to push joins down when its members are not known in advance. From
+Theorem~\ref{th:undetermined}, we know that join pushdown during discovery is impossible
+under standard query semantics, so we propose \emph{claim semantics}. A composite source
+that aggregates data may \emph{claim} a region of the data, while the federation setting
+decides whether those claims are admissible.
 
-Theorem~\ref{th:undetermined} implies that any engine pushing joins down to sources found at
-runtime must answer under a semantics other than the standard one; the question is which. We
-propose \emph{claim semantics}. A source that aggregates data, such as an endpoint over a
-store's documents, may \emph{claim} a region of the data. The setting, not the source, decides
-which claims are admissible; here, a source may claim only resources in its own namespace, so
-no source can take over another's data. Queries are answered as if every admissible claim were
-exclusive. Like the closed-world assumption, this is a rule for answering queries, not an
-assertion about the data. Claims are a form of authority in the sense of the works above, so
-claim semantics keeps the statements they protect against out of the answer; what is new is
-that the same claims make delegation correct. It changes the answer only where a source has claimed something:
-without claims, claim semantics is the standard semantics. In database terms, claims are a
-horizontal partitioning of the data that the sources declare themselves and that the engine
-discovers during execution, without any global catalogue of it. Declaring a claim costs a
-provider nothing beyond its own address, and sources that declare nothing take part as
-before. Although we present our results for RDF, they hold for conjunctive queries over any
+
+Under claim semantics, query answers are evaluated as if data in a claimed region occurs
+exclusively at the claimant. Like the closed-world assumption, this is a rule for answering
+queries, not an assertion about the data. Claims are also a form of authority over data,
+since a claim prevents other sources from contributing to the claimed region. In the
+shopping example, a manufacturer may claim data about its products. Doing so protects the
+manufacturer from resellers or competitors publishing stale or inaccurate specifications.
+When no source makes a claim, claim semantics coincides with standard semantics. From a
+database perspective, claims act as a horizontal partitioning of the data that sources
+declare themselves and the engine discovers during execution, without a global catalogue.
+
+
+Although we present our results for RDF, they hold for conjunctive queries over any
 federation whose sources can be addressed. Under claim semantics, delegating any
 sub-query covered by a claim to the claimant is correct,
 and this is established as soon as the claimant is
 retrieved, regardless of what remains undiscovered (Theorem~\ref{th:claim-delegation}).
 The price is
-monotonicity: discovering a claim can invalidate a result already produced. We show this is
-inherent to delegation under incomplete discovery, and confined to statements a source makes
-about resources in another source's namespace.
+monotonicity: discovering a claim can invalidate a result already produced. \todo{Do we?}
+We show this is inherent to delegation under incomplete discovery, and in our 
+practical applications can be resolved without much effort.
 
-Correct delegation is not yet fast delegation. Claimants are discovered mid-query, so their
-answers must be integrated into a plan that is already running and holds intermediate state.
-A static plan cannot absorb a join it did not plan for; an eddy~\cite{avnur2000eddies}
-scatters the state of a pattern over operators according to past routing
-decisions~\cite{deshpande2004lifting}; and running alternative plans in
-parallel~\cite{wei2024rome,justen2024polar} requires fixing upfront a set of plans that grows
-combinatorially with the sources that might be found. We build on State
-Modules~\cite{raman2003using}, which keep exactly one state per input, so a claimant found at
-runtime simply becomes a new input of the running plan.
 
+As a practical instantiation of our framework, we define admissibility via subject
+namespaces. When the federation setting admits namespace claims, a composite may claim
+triples whose subjects lie in its namespace, allowing sub-queries over that region to be
+delegated as soon as the composite is discovered. Solutions built from local triples,
+whose subjects share the source's namespace rather than pointing into another, remain
+stable as soon as they are produced. Triples about resources in another namespace
+account for potential non-monotonicity, though those namespaces can quickly be looked up
+to find their composite sources and claims.
+
+
+Because composite sources are discovered during query execution, their sub-query results
+must be integrated into a join plan that is already running and holds intermediate state.
+A static plan cannot easily absorb a join not present in its join tree. An
+eddy~\cite{avnur2000eddies} scatters join state across operators according to past
+routing decisions~\cite{deshpande2004lifting}. Running alternative plans in
+parallel~\cite{wei2024rome,justen2024polar} requires fixing a set of plans upfront that
+can grow combinatorially with the composite sources and the sub-queries they allow.
+Instead, we build on State Modules (STeMs)~\cite{raman2003using}, which keep one state
+per input, allowing a newly discovered composite source to simply become a new input to
+the adaptive routing machinery.
+
+\todo{After paper is complete look at this again if its correct}
 \noindent In summary, we make the following contributions:
 \begin{itemize}
   \item We formalize runtime federation and prove that correct delegation of conjunctive
@@ -146,6 +155,7 @@ runtime simply becomes a new input of the running plan.
     the evaluation.}
 \end{itemize}
 
+\todo{Possibly remove or update this}
 The remainder of this paper is organized as follows. Section~\ref{sec:related} discusses
 related work, Section~\ref{sec:authority} formalizes runtime federation and introduces claim
 semantics, Section~\ref{sec:planning} presents our execution strategy, and Section~\todo{ref}

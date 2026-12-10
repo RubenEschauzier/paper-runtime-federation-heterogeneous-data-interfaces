@@ -137,8 +137,8 @@ triples are left in the data as-is. If no source claims
 anything, $G^{\alpha}_A = G_A$ and the claim semantics is the reference answer of
 Definition~\ref{def:reach}.
 
-The claim-respecting graph is a subweb in the sense of \citet{bogaerts2021subweb}, as it
-keeps a subset of the data of every source. Subweb specifications build such a subweb by
+The claim-respecting graph keeps a subset of the data of every source and is thus a
+subweb as defined for subweb specifications~\cite{bogaerts2021subweb}. Subweb specifications build such a subweb by
 including the sources a consumer trusts, whereas claims start from all data and exclude
 the copies others hold of claimed data.~\todo{Possibly tie to relational literature?}
 
@@ -155,7 +155,7 @@ Section~\ref{sec:namespace-claims} gives a sufficient condition for namespace cl
 discuss relaxing the assumption in Section~\ref{sec:overlap}.~\todo{What happens if we
 relax this?}
 
-Claims build on the authority types of \citet{harth2012completeness}, which admit a triple
+Claims build on authority types~\cite{harth2012completeness}, which admit a triple
 only from the document that its subject, predicate or object dereferences to. Each atomic
 type is the special case in which every term in that position is claimed by its own
 document. In this paper claims are instead declared by publishers, 

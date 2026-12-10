@@ -83,15 +83,20 @@ Your abstract text goes here. Keep it concise, focused on the core database or d
 
 \input{sections/introduction/introduction.tex}
 
-\section{Methodology}
-
-
+\section{Federation under Discovery}
+\label{sec:federation}
 \input{sections/methodology/preliminaries.tex}
 \input{sections/methodology/discovery_settings.tex}
+
+\section{Claim Semantics}
+\label{sec:claim-semantics}
 \input{sections/methodology/claims.tex}
 \input{sections/methodology/query_delegation.tex}
 \input{sections/methodology/monotonicity.tex}
 \input{sections/methodology/namespace_claims.tex}
+
+\section{System Design}
+\label{sec:system}
 \input{sections/methodology/adaptive_planning.tex}
 \input{sections/methodology//bound_composite_queries.tex}
 
@@ -126,77 +131,7 @@ and link traversal.
 \input{sections/related_work/related_work.tex}
 
 \section{Conclusion}
-\todo{Setup, the setting is linked documents, not Solid: CSS is only the server we use. So no
-separate description resources: what a publisher says about its dataset is in the data. (1)~Every
-document links to its publisher's dataset, \texttt{<vendor13/Product42> void:inDataset <vendor13/>}
-(generator option \texttt{layout.dataset\_links}). (2)~The dataset's own document, the storage
-root, holds its description (\texttt{void:Dataset}, \texttt{void:sparqlEndpoint}) and lists its
-documents (\texttt{ldp:contains}); CSS includes a container's \texttt{.meta} triples in the
-container's representation, so no client fetches \texttt{.meta}. (3)~Both engines drop
-\texttt{links-describedby} (otherwise every document costs a second request for a CSS-generated
-\texttt{.meta} of about 714 bytes: about half of plain traversal's requests in the debug run of
-2026-11-11). (4)~Derived resources finds a dataset through \texttt{void:inDataset} links, which it
-dereferences first (link priority), instead of walking up the url to \texttt{/pod/.meta} and
-prefetching \texttt{.meta} of the seeds' containers (both assume Solid's url layout). Describe
-this in the paper as: documents link to their publisher's VoID dataset description. Open: whether
-plain traversal also follows \texttt{void:inDataset} (one request per publisher; it reaches roots
-through \texttt{pim:storage} and \texttt{ldp:contains} anyway).}
-
-\todo{Second benchmark: real webshop data (Web Data Commons, schema.org Product/Offer/Review
-markup from Common Crawl). Avoid ``real data, but we edited it until it worked'' by separating
-three layers and saying which is real and which is modelled:
-(1)~\emph{Data}: the crawled markup \emph{unchanged}, only parsed from JSON-LD/microdata to RDF.
-(2)~\emph{Publication}: each site (domain) is a publisher; its documents are its real crawled
-pages (real document granularity and publisher sizes); its storage root lists them, like a
-sitemap (sites really publish sitemaps, named in robots.txt); large sites get a SPARQL endpoint,
-like \texttt{service\_share}.
-(3)~\emph{Discovery}: the agent's tools, modelled explicitly and \emph{varied as an experimental
-factor}. Only mechanisms that exist, from weak to strong: (a)~links in the markup itself
-(\texttt{offers.seller}, \texttt{brand}/\texttt{manufacturer}, \texttt{url}, \texttt{sameAs}; real but sparse,
-measure); (b)~site structure, page $\to$ site (walk-up to the storage root) and site $\to$ pages
-(sitemap); (c)~identifier resolution: a GTIN contains the brand owner's GS1 company prefix, and
-GS1 Digital Link defines resolvers from GTIN to the brand owner; (d)~a search tool (``sites that
-mention this GTIN/MPN/name''), built from the crawl, which is what a real agent has and ties into
-the AI-agent framing. Run with (a+b), (a+b+c) and (a+b+c+d). The reference answer is relative to
-$\reach_B(W)$ (Definition~\ref{def:reach}), so each level has its own correct answer, and the
-dependence on discovery becomes a finding rather than an excuse.
-\emph{Queries}: templates from published task sets, not from what the data happens to support:
-task types from shopping-agent benchmarks (WebShop, WebArena's shopping site, Mind2Web shopping
-tasks) and the BSBM/FedShop query mixes, citing the source of each. Candidates: price comparison
-(all offers for a GTIN, with seller and price, in stock); best offer under conditions (cheapest
-from a seller in country X, rating $\geq 4$); review aggregation across sites; brand range;
-category search (type T, price below P, with rating). Instantiate values by stratified sampling
-(selectivity, number of sites involved), with the same rules as FedShop-discovery's workload, and
-report \emph{every} instance. Join on identifiers and literals (GTIN, MPN, names), not IRIs: real
-markup is full of blank nodes and site-local IRIs, which exercises the blank-node rule (authority
-through provenance) on real data, a plus for the theory.
-\emph{Feasibility check first} (a few days, on a sample): share of offers with a GTIN/MPN, sites
-per identifier, how often seller/brand carry links, sitemap coverage. Start from the WDC
-product-matching corpora (offers from many shops grouped by identifier), restricted to one or two
-product categories. If overlap between sites is too sparse for joins, drop the idea before building.
-\emph{Limitations to state}: the crawl is a sample (a ``site'' is what the crawl has of it), the
-markup is noisy, and endpoints and discovery tools are modelled; the data itself is untouched.}
-Experiments: 
-- Full benchmark and abalations
-- Test query with increasing pod depth to find answer
-- Query where linear is fastest to delegate with single pod 
-(show star-only fails and cost-based fails)
-- Query where linear is fastest to delegate with multiple pods (show if cost-based doesn't fail)
-- Query where star is fastest multiple pods (show if cost-based doesn't fail)
-- Multiple vs Single pod query
-
-
-- Federation centrally positioned -> discovery is what we add 
-- Possibly have a traditional federated part, with a discovery part of the Federation
-- Frame it around trustworty AI, as authority claims are form of trust. User can say I trust These
-source to be authoritative over subset of data.
-- AI agents already do traversal not over knowledge graph. So sort of discovery-based querying.
-- User specifies sources, but sometimes AI finds new sources which needs to be discovers. 
-- Can be with user input.
-
-
-\section{Conclusion}
-Summarize results and point to future work.
+\input{sections/conclusion/conclusion.tex}
 
 %% Bibliography
 \bibliographystyle{ACM-Reference-Format}
@@ -251,3 +186,41 @@ Summarize results and point to future work.
 % Delegating conjunctive sub-queries with more than one triple pattern requires
 
 \end{document}
+
+
+
+% Possible third benchmark if we have time:
+\todo{Third benchmark: real webshop data (Web Data Commons, schema.org Product/Offer/Review
+markup from Common Crawl). Avoid ``real data, but we edited it until it worked'' by separating
+three layers and saying which is real and which is modelled:
+(1)~\emph{Data}: the crawled markup \emph{unchanged}, only parsed from JSON-LD/microdata to RDF.
+(2)~\emph{Publication}: each site (domain) is a publisher; its documents are its real crawled
+pages (real document granularity and publisher sizes); its storage root lists them, like a
+sitemap (sites really publish sitemaps, named in robots.txt); large sites get a SPARQL endpoint,
+like \texttt{service\_share}.
+(3)~\emph{Discovery}: the agent's tools, modelled explicitly and \emph{varied as an experimental
+factor}. Only mechanisms that exist, from weak to strong: (a)~links in the markup itself
+(\texttt{offers.seller}, \texttt{brand}/\texttt{manufacturer}, \texttt{url}, \texttt{sameAs}; real but sparse,
+measure); (b)~site structure, page $\to$ site (walk-up to the storage root) and site $\to$ pages
+(sitemap); (c)~identifier resolution: a GTIN contains the brand owner's GS1 company prefix, and
+GS1 Digital Link defines resolvers from GTIN to the brand owner; (d)~a search tool (``sites that
+mention this GTIN/MPN/name''), built from the crawl, which is what a real agent has and ties into
+the AI-agent framing. Run with (a+b), (a+b+c) and (a+b+c+d). The reference answer is relative to
+$\reach_B(W)$ (Definition~\ref{def:reach}), so each level has its own correct answer, and the
+dependence on discovery becomes a finding rather than an excuse.
+\emph{Queries}: templates from published task sets, not from what the data happens to support:
+task types from shopping-agent benchmarks (WebShop, WebArena's shopping site, Mind2Web shopping
+tasks) and the BSBM/FedShop query mixes, citing the source of each. Candidates: price comparison
+(all offers for a GTIN, with seller and price, in stock); best offer under conditions (cheapest
+from a seller in country X, rating $\geq 4$); review aggregation across sites; brand range;
+category search (type T, price below P, with rating). Instantiate values by stratified sampling
+(selectivity, number of sites involved), with the same rules as FedShop-discovery's workload, and
+report \emph{every} instance. Join on identifiers and literals (GTIN, MPN, names), not IRIs: real
+markup is full of blank nodes and site-local IRIs, which exercises the blank-node rule (authority
+through provenance) on real data, a plus for the theory.
+\emph{Feasibility check first} (a few days, on a sample): share of offers with a GTIN/MPN, sites
+per identifier, how often seller/brand carry links, sitemap coverage. Start from the WDC
+product-matching corpora (offers from many shops grouped by identifier), restricted to one or two
+product categories. If overlap between sites is too sparse for joins, drop the idea before building.
+\emph{Limitations to state}: the crawl is a sample (a ``site'' is what the crawl has of it), the
+markup is noisy, and endpoints and discovery tools are modelled; the data itself is untouched.}

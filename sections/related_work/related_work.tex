@@ -1,23 +1,22 @@
 \paragraph{Authority on the Web of Data.}
 \todo{Probably shorten and rewrite this}
-\citet{hogan2009authoritative} introduced authoritative sources to prevent ontology
-hijacking in Web-scale reasoning, accepting statements about a term only from the document
-its IRI dereferences to. \citet{harth2012completeness} carry this idea over to query
-evaluation on Linked Data. They define authority types that accept a triple according to
-the documents of its subject, predicate or object, and show that for completely answerable
-queries a bounded set of documents reachable from the query yields the same answers as the
-whole Web under the chosen authority. Claim semantics shares their central idea that only
-the authoritative source counts for the data it is authoritative for, and each of their atomic
-authority types is the special case in which every term in that position is claimed by its
-own document. We differ in three respects. First, authority in their
-work follows implicitly from dereferencing and is applied by the consumer to every pattern,
-whereas claims are declared by publishers and leave unclaimed data under the reference
-semantics. Second, their sources are single documents that can only be dereferenced, and
-they leave sources with query capabilities to future work. Those are the composite sources
-of this paper. Aggregation also makes patterns with an unbound subject answerable within a
-claimed namespace, which their framework classifies as not completely answerable under
-subject authority. Third, they use authority to determine which documents to retrieve,
-while we use it to decide which sub-queries may be delegated during execution, and we
+Authoritative sources were introduced to prevent ontology hijacking in Web-scale
+reasoning, accepting statements about a term only from the document its IRI dereferences
+to~\cite{hogan2009authoritative}. Authority types carry this idea over to query evaluation
+on Linked Data~\cite{harth2012completeness}. They accept a triple according to the
+documents of its subject, predicate or object, and for completely answerable queries a
+bounded set of documents reachable from the query yields the same answers as the whole Web
+under the chosen authority. Claim semantics shares the central idea that only the
+authoritative source counts for the data it is authoritative for, and each atomic authority
+type is the special case in which every term in that position is claimed by its own
+document. We differ in three respects. First, authority types follow implicitly from
+dereferencing and are applied by the consumer to every pattern, whereas claims are declared
+by publishers and leave unclaimed data under the reference semantics. Second, authority
+types assume single documents that can only be dereferenced, and sources with query
+capabilities are left to future work. Those are the composite sources of this paper.
+Aggregation also makes patterns with an unbound subject answerable within a claimed
+namespace, which are not completely answerable under subject authority. Third, authority
+types determine which documents to retrieve, while we use authority to decide which sub-queries may be delegated during execution, and we
 characterise which results later discovery can invalidate (Section~\ref{sec:monotonicity}).
 
 \todo{Cite: Hybrid SPARQL queries: fresh vs. fast results"}

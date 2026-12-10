@@ -1,4 +1,4 @@
-\subsection{Subject-Namespace Claims}
+\section{Subject-Namespace Claims}
 \label{sec:namespace-claims}
 \todo{Mention the assumption of fedup}
 The results so far hold for any admissibility function satisfying
@@ -29,7 +29,7 @@ $\mathrm{iri}(d)$ for the IRI of a source $d$.
 \begin{assumption}[Namespace aggregation]
 \label{as:ns-aggregation}
 A composite aggregates every source in its namespace: if
-$\mathrm{iri}(d) \in \mathrm{ns}(c)$ then $d \in \Dd_c$.~\todo{align with subweb paper}
+$\mathrm{iri}(d) \in \mathrm{ns}(c)$ then $d \in \Dd_c$.
 \end{assumption}
 
 The picture is that of horizontal partitioning, with each composite the sole source of
@@ -41,7 +41,7 @@ another's. Disjoint aggregation alone does not suffice: a composite on
 \url{http://example.org/} and one on \url{http://example.org/a/} may aggregate disjoint
 documents and still both claim a triple about \url{http://example.org/a/x}.
 
-\subsubsection{Resolving claim status}
+\subsection{Resolving claim status}
 \label{sec:claim-status}
 
 Call $t \in \dataf(d)$ \emph{local} if no composite namespace separates its subject from
@@ -66,21 +66,21 @@ aggregator part of $\reach_B(W)$, so the outcome agrees with the answer under cl
 engine that resolves the status of every non-local triple before using it emits only
 solutions that remain valid, at the cost of one lookup per foreign namespace and one
 membership check per non-local triple, rather than a wait for the frontier to empty.
-This mirrors authoritative reasoning~\cite{hogan2009authoritative} and the authoritative
-lookup of \citet{harth2012completeness}, which dereference the document of a term to decide
+This mirrors authoritative reasoning~\cite{hogan2009authoritative} and authoritative
+lookups~\cite{harth2012completeness}, which dereference the document of a term to decide
 whether a triple about it counts. The lookup here targets the aggregator of a namespace
 rather than the document of a single IRI.~\todo{Mechanism for advertising a
 composite, and for establishing that none exists: storage description, link header?}
 \end{remark}
 
-\subsubsection{Star- and chain-shaped sub-queries}
+\subsection{Star- and chain-shaped sub-queries}
 \label{sec:shapes}
 
 Theorem~\ref{th:claim-delegation} makes delegation correct for every $B'$. What it saves
 depends on the base plan, the second term of $R^{*}$. Results that $c$ already supplies
 are discarded by $\overline{\Phi}_c$, but only after the base plan has produced them.
 Delegation pays off when the base plan recognises such results early, or does not need the
-triples $c$ claims at all. The latter holds for sub-queries without mixed solutions.
+triples $c$ claims at all. The latter holds for sub-queries without mixed solutions \todo{What is this}.
 
 \begin{definition}[Claim-uniform sub-query]
 \label{def:uniform}
@@ -97,8 +97,8 @@ Subject-determined claims make the claim status of a matched triple a function o
 binding of its subject. For a star whose patterns share the subject variable $?s$, all
 triples matched by a solution $\mu$ have subject $\mu(?s)$, so either $c$ claims all of
 them or none. The star is therefore claim-uniform for every composite, whatever the data,
-and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in S_c$. Under the subject
-authority of \citet{harth2012completeness} such a star is not completely answerable, as no
+and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in S_c$. Under subject
+authority~\cite{harth2012completeness} such a star is not completely answerable, as no
 pattern binds $?s$ to an IRI that identifies the authoritative document. A composite that
 aggregates its namespace removes this obstacle for the subjects it claims. Patterns with distinct
 subject variables, as in chains, admit mixed solutions.
