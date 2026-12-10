@@ -6,7 +6,7 @@ Remark~\ref{rem:claim-lookup}) and its numbers come from the runs of 2026-12-04.
 My note: Claudisms gotta go I gotta clean this text up}
 
 \todo{Expected reviewer attacks; make sure the paper answers each:
-(1)~Shallow theory: Theorem~\ref{th:undetermined} is a two-source adversary argument and the
+(1)~Shallow theory: Theorem\todo{Insert here?} is a two-source adversary argument and the
 delegation theorem is short. Answer with the necessity result (todo in the monotonicity section)
 and a proof that the routing produces every solution exactly once.
 (2)~Baselines: only configurations of our own engine. Add an external federated engine (FedX) in
@@ -22,41 +22,64 @@ is empty.
 (7)~Unfinished parts: related work, system section, results, and the planning section still describes
 the design before virtual composites.}
 
-Queries are increasingly answered over federations whose members are not known in advance.
-The database community considers settings in which providers keep their raw data and publish
-something derived from it instead, such as dataset profiles for table augmentation
-search~\cite{behme2026fedaugment} or query interfaces ranging from plain documents to
-services answering conjunctive queries~\cite{van2024granular,chirkova2012materialized}.
-Consumers find these providers as they go, through references in the data, registries, or
-search, as they do in data spaces and data markets~\todo{cite}. AI agents acting for their
-users make this setting pressing: an agent comparing offers needs data that is structured,
-current, and attributable to whoever published it, from providers it may never have queried
-before.
+Queries over graph data are increasingly answered over federations whose members are not known 
+in advance.
+In these settings, data providers retain their raw data and instead publish derived artifacts,
+such as dataset profiles~\cite{behme2026fedaugment} or 
+query interfaces ranging from plain documents to endpoints supporting 
+conjunctive queries~\cite{van2024granular,chirkova2012materialized}. 
+Consumers discover these providers dynamically through data links, registries, 
+or search, as seen in data spaces and data markets~\todo{cite}.
+Recent advances in AI agents further underscore the need for structured,
+current, and attributable data to ground responses and actions, 
+a process that frequently requires querying previously unseen sources.
 
-Consider an agent asked for the cheapest in-stock offer of a given product from a store rated
-at least four stars. Thousands of web shops publish product, offer, and review data as
-schema.org markup~\todo{cite Web Data Commons}. The user knows a handful of these stores. The
-manufacturer, the other resellers that carry the product, and the review sites that rate those
-resellers must be \emph{discovered} while the query runs: through references in the data
-itself (an offer names its seller, a product its manufacturer), or through registries and
-search tools. Some providers expose a query endpoint, most only publish documents. Which
-sources take part, and which sub-queries each can answer, is thus known only during
-execution. We call this setting \emph{runtime federation}.
 
-Runtime federation breaks the optimization that makes federated query processing pay off.
-A federated engine sends a sub-query whose patterns only one source can match to that source
-as a whole, so its joins run at the source and only its results cross the
-network~\cite{schwarte2011fedx,stolpe2015logical}. Whether this is correct depends on every
-\emph{other} source, as a single matching triple elsewhere can complete a join the delegated
-sub-query misses. A classical federation has fixed members and checks this before execution,
-with \textsf{ASK} queries or statistics~\cite{schwarte2011fedx,saleem2014hibiscus}. We show
-that in runtime federation it cannot be decided at all: as long as any discovered source is
-unread, two states the engine cannot tell apart disagree on whether a delegation is correct
-(Theorem~\ref{th:undetermined}). Discovery over thousands of sources rarely completes before
-the user needs an answer, so a correct engine can only delegate single triple patterns, which
-distribute over sources, and forgoes join pushdown altogether.
+As an example, consider the graph data that thousands of web shops publish as schema.org
+markup~\todo{cite Web Data Commons}, describing products, offers, and store reviews. When an
+agent is asked for the cheapest in-stock offer of a given product from a store rated at
+least four stars, evaluating a graph query over this markup is a natural fit. The agent may
+start with a few stores known to the user, but the manufacturer, other resellers carrying
+the product, and review sites rating those resellers must be \emph{discovered} while the
+query runs. This discovery can happen through references in the data itself (an offer names its
+seller, a product its manufacturer) or through registries and search tools. Some providers
+expose a query endpoint, while others only publish documents. Which sources take part, and
+which sub-queries each can answer, are thus known only during execution. We call this
+setting \emph{runtime federation}.
 
-Runtime federation also changes what the answer to a query should be. In an open federation
+
+Runtime federation breaks the source-selection optimizations that make federated query
+processing pay off~\cite{schwarte2011fedx,liu2024fedup,wang2025accio,boisteau2026fedivers}.
+Rather than downloading raw data to execute joins locally, a federated engine sends a
+sub-query as a whole to a single source whenever only that source can match its patterns,
+running joins remotely so only results cross the network~\cite{schwarte2011fedx,stolpe2015logical}.
+Whether this delegation is correct depends on every \emph{other} source, as a single
+matching triple elsewhere can complete a join the delegated sub-query misses. A classical
+federation has fixed members and verifies this before execution using \textsf{ASK} queries,
+statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,liu2024fedup,boisteau2026fedivers}.
+In runtime federation, however, whether a delegation is correct cannot be decided while any
+discovered source remains unread (Theorem~\ref{th:undetermined}). Because discovery over
+thousands of sources rarely completes before the user needs an answer, a correct engine
+can only delegate single triple patterns, which distribute over sources, and forgoes join
+pushdown altogether.
+
+% FROM HERE HAVE TO REWRITE STILL % 
+
+Runtime federation also changes what the answer to a query should be. In an open federation,
+any data provider can make any statement, such as reseller republishing outdated
+specifications, price aggregators copying offers, and competitors marking a 
+products as out of stock. Standard (federated) query semantics take the union over all 
+sources, thus treating all statements as equally `true'. 
+
+That it matters \emph{who} may speak about a resource is well known. 
+Authoritative reasoning accepts statements about a
+term only from the source its IRI dereferences to~\cite{hogan2009authoritative}, authority
+classes restrict answers by where each triple was retrieved~\cite{harth2012completeness},
+subweb specifications let publishers and consumers declare which sources to trust for
+what~\cite{bogaerts2021subweb}, and completeness statements let a source declare that it
+holds every answer to a pattern~\cite{levy1996complete,darari2013completeness}.
+
+In an open federation
 any source can state anything about anything: a reseller republishes outdated
 specifications, a price aggregator copies offers, a competitor marks a product as out of
 stock. Standard query semantics takes the union of all sources, so each statement is equally
@@ -92,8 +115,10 @@ discovers during execution, without any global catalogue of it. Declaring a clai
 provider nothing beyond its own address, and sources that declare nothing take part as
 before. Although we present our results for RDF, they hold for conjunctive queries over any
 federation whose sources can be addressed. Under claim semantics, delegating any
-sub-query to a claimant is correct, and this is established as soon as the claimant is
-retrieved, whatever remains undiscovered (Theorem~\ref{th:claim-delegation}). The price is
+sub-query covered by a claim to the claimant is correct,
+and this is established as soon as the claimant is
+retrieved, regardless of what remains undiscovered (Theorem~\ref{th:claim-delegation}).
+The price is
 monotonicity: discovering a claim can invalidate a result already produced. We show this is
 inherent to delegation under incomplete discovery, and confined to statements a source makes
 about resources in another source's namespace.
