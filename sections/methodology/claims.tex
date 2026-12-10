@@ -137,7 +137,10 @@ triples are left in the data as-is. If no source claims
 anything, $G^{\alpha}_A = G_A$ and the claim semantics is the reference answer of
 Definition~\ref{def:reach}.
 
-\todo{Possibly tie to literature here about subwebs and relational?}
+The claim-respecting graph is a subweb in the sense of \citet{bogaerts2021subweb}, as it
+keeps a subset of the data of every source. Subweb specifications build such a subweb by
+including the sources a consumer trusts, whereas claims start from all data and exclude
+the copies others hold of claimed data.~\todo{Possibly tie to relational literature?}
 
 We keep admissibility abstract until Section~\ref{sec:namespace-claims}, where we
 instantiate it by namespaces; the results in between hold for any admissibility function.

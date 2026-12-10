@@ -3,7 +3,7 @@ INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex
+INPUT main.tex
 OUTPUT build/main.log
 INPUT ./acmart.cls
 INPUT acmart.cls
@@ -471,11 +471,11 @@ INPUT ./sections/methodology/namespace_claims.tex
 INPUT ./sections/methodology/namespace_claims.tex
 INPUT sections/methodology/namespace_claims.tex
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTI-tlf-t1.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/vf/public/libertine/LinBiolinumTI-tlf-t1.vf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTI-tlf-t1--base.tfm
 INPUT ./sections/methodology/adaptive_planning.tex
 INPUT ./sections/methodology/adaptive_planning.tex
 INPUT sections/methodology/adaptive_planning.tex
-INPUT /usr/share/texlive/texmf-dist/fonts/vf/public/libertine/LinBiolinumTI-tlf-t1.vf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/libertine/LinBiolinumTI-tlf-t1--base.tfm
 INPUT ./figures/static-plan.pdf
 INPUT ./figures/static-plan.pdf
 INPUT ./figures/static-plan.pdf
