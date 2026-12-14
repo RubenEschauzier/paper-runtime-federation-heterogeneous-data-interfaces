@@ -1,12 +1,12 @@
 \subsection{Authority Claims}
 
-From Corollary~\ref{cor:complete-discovery}, runtime federation in discovery-based
-querying is impossible until every source is discovered. With source counts in the
-thousands~\todo{cite here}, this is infeasible.
+By Theorem~\ref{th:undetermined}, an engine cannot in general establish whether a
+delegation is correct while discovery is incomplete. With thousands of
+sources~\cite{taelman2023structural}, waiting for discovery to complete is often infeasible.
 
 However, while classical query semantics require all data to be considered in query execution,
 this is not always an intuitive requirement. 
-Consider a federation of product catalogues, in which a manufacturer publishes the
+Consider the federation of product catalogues, in which a manufacturer publishes the
 specifications of the products it makes while resellers and comparison services
 republish copies of them. A query over a product's specification is answered from the
 manufacturer alone. However, if any copies of, different, or wrong specifications exist 
@@ -61,15 +61,21 @@ claim membership.
 \end{definition}
 
 
-A claim is published with $c$ and thus observed once $c$ is retrieved. 
-The core idea on which our query execution model builds is the \emph{principle of
-exclusive claims}: queries are answered as if every claim were exclusive, that is, as if
-no source other than $c$ held a triple claimed by $c$.
+A composite $c$ publishes its claim as metadata that the engine obtains on
+accessing $c$, without having to retrieve $\dataf(c)$.
+In this execution model claims are \emph{exclusive}, meaning queries are answered
+as if every claimed triple can only occur in the source that claims it.
 Like the closed-world assumption, this does not state how the federation environment
-is; it fixes how we answer queries over it. The data need not satisfy it, and on the Web
-it often does not. Definition~\ref{def:claim-semantics} makes the principle precise by
-fixing the answer on any data, and the engine enforces that answer, which we discuss in
-Section~\todo{?}
+is. 
+Instead it fixes how we answer queries over it, which can be different than the actual
+data in the federation.
+
+\todo{Add back the commented out reference to def 9?}
+% Like the closed-world assumption, this does not state how the federation environment
+% is; it fixes how we answer queries over it. The data need not satisfy it, and on the Web
+% it often does not. Definition~\ref{def:claim-semantics} makes the principle precise by
+% fixing the answer on any data, and the engine enforces that answer, which we discuss in
+% Section~\todo{?}
 
 % Where the data violate it, we answer over the largest part of
 % the data that satisfies it:
@@ -85,17 +91,19 @@ Section~\todo{?}
 % others.
 % \end{proposition}
 
-Claims indicate that a composite source is the only source for answers for triples that matched
-the claim indicator function. Engines can then reason about this claim to determine
+Claims indicate that a composite source is the only source for answers for triples that 
+match the claim indicator function. 
+Engines can then reason about this claim to determine
 for what data delegating BGPs to composite sources declaring a claim is correct.
 As an example, in the product catalogue federation,
 the manufacturer declares that statements about its products are to be taken from it
 alone, so that copies held by resellers are disregarded.
 
 Nothing so far prevents a source from claiming data it should not be allowed to. 
-On the Web, any source could claim authority over, for example, DBpedia without being
-affiliated with it, and thereby drop every DBpedia result held elsewhere. We
-therefore bound each claim by what its source is entitled to.
+In open federations, any source could claim authority over, 
+for example, competitors data without being
+affiliated with it, and thereby drop every competitor's result held elsewhere. We
+therefore bound each claim by what its source is allowed to.
 
 \begin{definition}[Admissibility, effective claim]
 \label{def:admissible}
@@ -112,7 +120,7 @@ is read with effective claims.
 \end{definition}
 
 An illegitimate claim thus shrinks to its admissible part rather than being rejected
-whole: a composite claiming both DBpedia and its own namespace keeps the latter.
+whole.
 
 \begin{definition}[Claim semantics]
 \label{def:claim-semantics}
@@ -151,9 +159,9 @@ No triple is claimed by two sources: for $c \neq c'$ and every $t \in \Tt$,
 $\alpha_c(t) \cdot \alpha_{c'}(t) = 0$.
 \end{assumption}
 
-Section~\ref{sec:namespace-claims} gives a sufficient condition for namespace claims. We
-discuss relaxing the assumption in Section~\ref{sec:overlap}.~\todo{What happens if we
-relax this?}
+Section~\ref{sec:namespace-claims} gives a sufficient condition for
+disjointness under namespace claims. We leave the resolution of
+overlapping claims to future work.
 
 Claims build on authority types~\cite{harth2012completeness}, which admit a triple
 only from the document that its subject, predicate or object dereferences to. Each atomic

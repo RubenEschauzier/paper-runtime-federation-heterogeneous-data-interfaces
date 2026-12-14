@@ -1,7 +1,7 @@
-\section{Proof of Proposition~\ref{prop:correct-delegation}}
+\section{Correctness of exclusive grouping}
 \label{app:correct-delegation}
 
-\begin{proof}[Proof of Proposition~\ref{prop:correct-delegation}]
+\begin{proof}[Sufficiency of~\eqref{eq:exclusive-group}]
 We prove the special case of Definition~\ref{def:delegation} with $S = \{d\}$, so that
 $\Dd \setminus S = \Dd^{\prime}$, and we assume $B^{\prime} \neq \emptyset$.
 %% This proof previously also assumed here "that distinct sources use disjoint sets of
@@ -20,8 +20,7 @@ union of sources: for every $t$ and every $A \subseteq \Dd$,
 since matching one pattern involves no join. Note that \eqref{eq:distrib} fails for BGPs,
 which is exactly what makes delegation non-trivial.
 
-By hypothesis no source other than $d$ is relevant to any pattern of $B^{\prime}$, so
-Definition~\ref{def:relevance} gives
+Writing $\Dd^{\prime} = \Dd \setminus \{d\}$, condition~\eqref{eq:exclusive-group} gives
 \begin{equation}
   \ev{t^{\prime}}{\dataf(d^{\prime})} = \emptyset
   \quad \text{for all } t^{\prime} \in B^{\prime},\ d^{\prime} \in \Dd^{\prime}.

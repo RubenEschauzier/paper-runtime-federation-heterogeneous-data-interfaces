@@ -7,8 +7,8 @@ source can and cannot help.
 
 We compare three configurations of the same engine to isolate algorithmic differences from implementation details.
 \emph{Traversal-only} follows links and uses the STeMs~\cite{raman2003using} and never uses a composite source.
-\emph{Pattern-only} also sends single triple patterns to the composite sources it discovers, 
-the best a correct engine can do without claims (Theorem~\ref{th:undetermined}).
+\emph{Pattern-only} also sends single triple patterns to the composite sources it discovers,
+but executes all joins locally.
 \emph{Composite sources} delegates the sub-queries that claims allow (Section~\ref{sec:planning}).
 We use traversal-only as a strong baseline, as STeMs deliver the whole answer at least 1.9$\times$ sooner than
 Comunica's default join optimizer, the zero-knowledge heuristic~\cite{hartig2011zero}, on SolidBench. While on
@@ -188,7 +188,7 @@ To evaluate the scaling characteristics of our method, we scale FedShop-discover
 data stores, their number, and the fraction of stores that expose an endpoint.
 For store size and count we regenerate the data at every point, so the query instances differ between points;
 we only compare configurations within a point. Every instance runs once as warm-up and then 3 times, with a
-timeout of 180\,s. Figure~\ref{fig:scaling} shows the speedup of composite sources at every point, computed as in
+timeout of 180\,s that grows with the data (360\,s at 2$\times$ and 720\,s at 4$\times$). Figure~\ref{fig:scaling} shows the speedup of composite sources at every point, computed as in
 Figure~\ref{fig:full-results}.
 
 \paragraph{Store size}
@@ -201,7 +201,7 @@ to 1.62$\times$ to the first 10\%, and from 1.13$\times$ to 1.25$\times$ to the 
 We scale the number of stores from 0.5$\times$ to 4$\times$ (990 to 4,240 stores), keeping the data per store.
 Up to 2$\times$ the gain is constant at about 1.16$\times$ to the whole answer (Figure~\ref{fig:scaling-count}).
 At 4$\times$ pattern-only times out on 23 of 80 instances and composite sources on none, so the gain is at least
-1.84$\times$ to the whole answer and 1.92$\times$ to the first 10\%.
+2.28$\times$ to the whole answer and 1.95$\times$ to the first 10\%.
 
 \paragraph{Endpoint coverage}
 We vary the fraction of discovered publishers that expose an endpoint from 0\% to 100\% on the same data. Traversal-only

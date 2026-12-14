@@ -1,5 +1,6 @@
 % Draft notes this version was written from: notes/introduction-draft-notes.tex
 \todo{Address readme table or other things}
+\todo{System diagram of our method}
 \todo{Expected reviewer attacks; make sure the paper answers each:
 (1)~Shallow theory: Theorem\todo{Insert here?} is a two-source adversary argument and the
 delegation theorem is short. Answer with the necessity result (todo in the monotonicity section)
@@ -9,7 +10,9 @@ a setting where it can run, all endpoints known upfront.
 (3)~Absolute performance: Comunica is a JavaScript research engine; argue the gains come from
 fewer requests and earlier results, not from the engine.
 (4)~Modest average gains (1.2--2$\times$): lean on the free adoption (no slower result arrival
-without endpoints) and on the impossibility result, not on the numbers.
+without endpoints) and on the impossibility result, not on the numbers. (My own note):
+Will also lean on the strong scaling results (as performance of composites gets better with scale)
+and try to find if the non-improving queries delegate joins at all? Not all queries can benefit.
 (5)~Positioning: the implementation is link traversal over CSS; describe the setting generically
 in the system section.
 (6)~Assumptions: Skolemised sources, disjoint claims, namespace aggregation; the overlap section
@@ -52,11 +55,10 @@ Whether this delegation is correct depends on every \emph{other} source, as a si
 matching triple elsewhere can complete a join the delegated sub-query misses. A classical
 federation has fixed members and verifies this before execution using \textsf{ASK} queries,
 statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,liu2024fedup,boisteau2026fedivers}.
-In runtime federation, however, whether a delegation is correct cannot be decided while any
-discovered source remains unread (Theorem~\ref{th:undetermined}). Because discovery over
-thousands of sources rarely completes before the user needs an answer, a correct engine
-can only delegate single triple patterns, which distribute over sources, and forgoes join
-pushdown altogether.
+In runtime federation, even knowing the full contents of every source accessed so far
+does not in general suffice to establish whether a delegation is correct
+(Theorem~\ref{th:undetermined}). An engine can still delegate single triple patterns,
+which distribute over sources, but must account for joins across sources.
 
 
 Runtime federation also changes what the answer to a query should be. In an open federation,
@@ -80,9 +82,8 @@ only accepted source for a region of the data, as a manufacturer is for the spec
 of its products, then no other source, discovered or not, can contribute to that region. A
 sub-query over that region can therefore be delegated to that source the moment it is
 found. Authority, a question of whose statements count, provides the exact guarantee a
-federation needs to push joins down when its members are not known in advance. From
-Theorem~\ref{th:undetermined}, we know that join pushdown during discovery is impossible
-under standard query semantics, so we propose \emph{claim semantics}. A composite source
+federation needs to push joins down when its members are not known in advance.
+We formalize this observation as \emph{claim semantics}. A composite source
 that aggregates data may \emph{claim} a region of the data, while the federation setting
 decides whether those claims are admissible.
 
@@ -100,9 +101,9 @@ declare themselves and the engine discovers during execution, without a global c
 
 Although we present our results for RDF, they hold for conjunctive queries over any
 federation whose sources can be addressed. Under claim semantics, delegating any
-sub-query covered by a claim to the claimant is correct,
-and this is established as soon as the claimant is
-retrieved, regardless of what remains undiscovered (Theorem~\ref{th:claim-delegation}).
+sub-query covered by a claim to the claimant is correct. The engine can establish this
+as soon as it learns the claim, without downloading the claimant's data
+(Theorem~\ref{th:claim-delegation}).
 The price is
 monotonicity: discovering a claim can invalidate a result already produced. \todo{Do we?}
 We show this is inherent to delegation under incomplete discovery, and in our 
@@ -133,9 +134,9 @@ the adaptive routing machinery.
 \todo{After paper is complete look at this again if its correct}
 \noindent In summary, we make the following contributions:
 \begin{itemize}
-  \item We formalize runtime federation and prove that correct delegation of conjunctive
-    sub-queries is undetermined until discovery completes, which rules out join pushdown under
-    the standard semantics (Section~\ref{sec:authority}).
+  \item We formalize runtime federation and show that, under standard semantics, an
+    engine cannot in general determine whether delegating a conjunctive sub-query is
+    correct while discovery is incomplete (Section~\ref{sec:authority}).
   \item We introduce claim semantics, prove that delegation to a claimant is correct under
     incomplete discovery, characterize the loss of monotonicity this entails, and instantiate
     claims by namespaces, showing which sub-query shapes benefit
@@ -147,8 +148,8 @@ the adaptive routing machinery.
   \item We implement our approach in the open-source engine Comunica~\cite{taelman2018comunica}
     and evaluate it on FedShop~\cite{dang2023fedshop}, turned into a runtime-federation
     benchmark. Our approach delivers the first 10\% of the answer up to 6.7$\times$ sooner
-    (1.34$\times$ on average) than per-pattern delegation, the best a correct engine can do
-    without claims, and the complete answer up to 11.5$\times$ sooner (1.96$\times$ on
+    (1.34$\times$ on average) than per-pattern delegation, and the complete answer
+    up to 11.5$\times$ sooner (1.96$\times$ on
     average) than an engine that uses no endpoints. When no source exposes an endpoint,
     results arrive as fast as without our approach, so providers can adopt it
     incrementally.~\todo{Update to the final FedShop runs; see the endpoint-coverage note in

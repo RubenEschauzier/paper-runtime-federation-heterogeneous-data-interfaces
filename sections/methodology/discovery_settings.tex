@@ -1,24 +1,18 @@
 \subsection{Query Delegation in Discovery Settings}
 \label{sec:authority}
 \todo{Our framing is the same as: Linked Data Query Processing Strategies ISWC}
-Dynamically integrating conjunctive sub-queries during federated query processing 
-in discovery-based querying at runtime is difficult due to the unbounded nature of
-the query execution. To show this, we first introduce a sufficient
-condition for correctly delegating conjunctive queries in the traditional federated case.
-Then we will show how deciding whether we can correctly delegate these queries in the
-discovery-based querying case is impossible when not all sources have been discovered.
- 
-First we define our discovery-based federated query setting in 
-Definition~\ref{def:setting} and~\ref{def:reach}.
+We first give a sufficient condition for delegating a conjunctive sub-query when all
+sources are known in advance. We then show why, under incomplete discovery, an engine
+cannot in general determine whether a delegation is correct.
 
 \begin{definition}[Discovery setting]
 \label{def:setting}
 A \emph{discovery setting} is a tuple
 $W = \langle \Du, \dataf, \Dd_0, \disc \rangle$: a universe of sources $\Du$, a map
-$\dataf : \Du \to 2^{\Tt}$ giving the graph each one holds, a set of seeds
+$\dataf : \Du \to 2^{\Tt}$ giving the (finite) graph each one holds, a set of seeds
 $\Dd_0 \subseteq \Du$, and a \emph{discovery function} $\disc$ assigning to every BGP $B$
 a map $\disc_B : \Du \times 2^{\Tt} \to 2^{\Du}$, where $\disc_B(d, \dataf(d))$ are the
-sources that a retrieved $d$ exposes while $B$ is evaluated.
+sources that $d$ exposes while $B$ is evaluated.
 \end{definition}
 
 \begin{definition}[Reachable set, reference answer]
@@ -31,52 +25,20 @@ is always measured against this reference answer, never against the universe $\D
 sources that are never reached cannot contribute to it.
 \end{definition}
 
-\todo{Discovery through services and composites (found in the FedShop-discovery debug runs,
-2026-11-11). $\disc_B(d, \dataf(d))$ assumes the engine sees all of $d$'s data, which holds for a
-document but not for a SPARQL source or a composite: the engine only sees the \emph{answers} to the
-sub-queries it sends. Make explicit that for such sources discovery applies to the returned
-bindings, e.g.\ $\disc_B(d, \text{answers of } d)$, and that an engine which takes a source's
-documents as covered by its service must extract links from the service's answers instead.
-Otherwise what the engine can reach is smaller than $\reach_B(W)$ and answers are incomplete
-w.r.t.\ the reference answer. State this requirement here, next to the correctness theorem.}
-
 \noindent
-
 Given this definition, we recover the traditional federated query processing setting,
 in which all sources are known beforehand, by taking $\Dd_0 = \Du$ 
 and $\disc_B \equiv \emptyset$.
 
-Next we define an operator to determine the \emph{relevance} of a source for a query
-execution setting. Relevance records, for each triple pattern and each source, whether
-that source produces matches. An example of such an operator is the usage of \textsf{ASK}
-queries to determine exclusive groups in FedX~\cite{schwarte2011fedx}.
-
-\begin{definition}[Source relevance]
-\label{def:relevance}
-Fix a setting $W$ and a BGP $B$, and write $\Dd := \reach_B(W)$ for its reachable set;
-all that follows is relative to $\Dd$. We write $\ev{t}{d}$ for the evaluation of a
-triple pattern $t$ over the data of source $d$. The \emph{relevance indicator}
-$\Delta : \mathcal{P} \times \Dd \to \{0,1\}$ is
-\[
-  \Delta(t, d) \;=\;
-  \begin{cases}
-    1, & \text{if } \llbracket t \rrbracket_{d} \neq \emptyset, \\[2pt]
-    0, & \text{otherwise,}
-  \end{cases}
-\]
-and $\Dd_t := \{\, d \in \Dd \mid \Delta(t,d) = 1 \,\}$ denotes the
-\emph{relevant sources} of $t$.
-\end{definition}
-
-Thus, relevance means that a data source returns answers for a given triple pattern.
-Next, we introduce a definition of \emph{correct} delegation of conjunctive queries to a
-set of sources.
+Fix a setting $W$ and a BGP $B$, and write $\Dd := \reach_B(W)$ for its reachable set.
+A source $d \in \Dd$ is \emph{relevant} to a triple pattern $t$ if
+$\ev{t}{\dataf(d)} \neq \emptyset$, as tested by the \textsf{ASK} queries of
+FedX~\cite{schwarte2011fedx}.
 
 \begin{definition}[Delegation]
 \label{def:delegation}
-Let $B$ be a BGP, $B' \subseteq B$ the delegated fragment, and $S \subseteq \Dd$ the
-(only) sources to which $B'$ is sent as a single conjunctive request, where as in
-Definition~\ref{def:relevance}, $\Dd = \reach_B(W)$. Write
+Let $B' \subseteq B$ be the delegated fragment and $S \subseteq \Dd$ the
+only sources to which $B'$ is sent as a single conjunctive request. Write
 $G_A := \bigcup_{d \in A} \dataf(d)$ for $A \subseteq \Dd$. The delegated plan obtains for $B'$
 \[
   R \;:=\; \Big( \bigcup_{d \in S} \ev{B'}{\dataf(d)} \Big)
@@ -88,37 +50,25 @@ and the delegation is \emph{correct} if
 \]
 \end{definition}
 
-This definition follows the federation model of FedQPL~\cite{cheng2020fedqpl}. The
-following sufficient condition is the one behind the exclusive groups of
-FedX~\cite{schwarte2011fedx}. A sub-query may be sent as a whole to a source if no other
-source is relevant to any of its patterns. Previous work~\cite{stolpe2015logical} proves this sound
-and complete when relevance is decided by the predicates a source contains. Like the
-\textsf{ASK} queries of FedX, we instead decide relevance by the data a source holds
-(Definition~\ref{def:relevance}). Theorem~\ref{th:undetermined} below shows that even
-this condition cannot be checked while discovery is incomplete.
+This definition follows the federation model of FedQPL~\cite{cheng2020fedqpl}.
+The exclusive groups of FedX~\cite{schwarte2011fedx} rely on a sufficient condition:
+we can correctly delegate a non-empty $B'$ to $d \in \Dd$ if no other source is
+relevant to any of its patterns, i.e.,
+\begin{equation}
+  \label{eq:exclusive-group}
+  \ev{t}{\dataf(d')} = \emptyset
+  \qquad \text{for all } t \in B',\ d' \in \Dd \setminus \{d\}.
+\end{equation}
 
-\begin{proposition}[Correct delegation]
-  \label{prop:correct-delegation}
-    Let $W$ be a \emph{federated} setting, that is $\disc_B \equiv \emptyset$, so that
-    $\Dd = \reach_B(W) = \Dd_0$ is known in advance.
-    Let $t_{1}, \dots, t_{n}$ be a set of triple patterns forming a BGP $B$, 
-    $B' \subseteq B$ a sub-BGP, and let $d \in \Dd$. 
-    For $d$ we define $\Dd^{\prime} = \Dd \setminus \{d\}$
-    the set containing all other sources. 
-    Then we can correctly delegate $B^{\prime}$ to $d$ if
-    $\bigcup_{t_i \in B^{\prime}}
-    \{\, d^{\prime} \in \Dd^{\prime} \mid \Delta(t_i, d^{\prime}) = 1 \,\} = \emptyset$
-\end{proposition}
+Under this condition, every match of every pattern in $B'$ occurs only in $d$,
+preserving all possible cross-source join results.
+A slightly different formulation of this condition,
+based on the predicates a source contains rather than the returned matches,
+has already been proven~\cite{stolpe2015logical}.
 
-The proof is in Appendix~\ref{app:correct-delegation}. It rests on the observation that a
-single triple pattern distributes over a union of sources, as matching one pattern
-involves no join, whereas a BGP does not.
-
-Proposition~\ref{prop:correct-delegation} gives us a sufficient condition for delegating 
-conjuctive sub-queries in the case where the reachable set $\Dd$ is known in advance. 
-However, in discovery-based querying the sources are discovered at runtime, according to a discovery process.
-As such, determining if we can correctly delegate depends on the
-\emph{state} of the discovery process, which is defined in Definition~\ref{def:discovery-state}.
+When $\Dd$ is known in advance, an engine can check this sufficient condition before
+execution. Under discovery, which sources it can check depends on the \emph{state} of
+the discovery process.
 
 \begin{definition}[Discovery state]
   \label{def:discovery-state}
@@ -127,38 +77,49 @@ As such, determining if we can correctly delegate depends on the
   \[
     W(T) \;=\; \langle \Du, \dataf, \Dd_0, \disc, \Dd(T) \rangle,
   \]
-  the setting $W$ augmented with $\Dd(T)$, the set of sources that $\dataf$ has been
-  called on by time $T$, subject to
+  the setting $W$ augmented with $\Dd(T)$, the set of sources the engine has
+  accessed by time $T$, subject to
   \[
     \Dd_0 \;\subseteq\; \Dd(T) \;\subseteq\; \Dd(T') \;\subseteq\; \reach_B(W)
     \qquad \text{for all } T \leq T',
   \]
-  i.e.\ the seeds are discovered from the start, discovery only ever adds sources, and
-  it never adds one outside what $\disc$ can reach. For any given $W(T)$ the discovery
+  where we take the first state after the engine has accessed the seeds.
+  Any request to $d$, even a single \textsf{ASK} query, counts as access;
+  $\dataf(d)$ denotes the graph $d$ holds, not what the request returns.
+  An engine issues finitely many
+  requests by any time $T$, so $\Dd(T)$ is finite even when $\reach_B(W)$ is
+  not~\cite{hartig2012foundations}. For any given $W(T)$ the discovery
   \emph{frontier} is
   \[
-    F(T) \;=\; \Bigl( \bigcup_{d_f \in \Dd(T)} \disc\bigl(d_f, \dataf(d_f)\bigr) \Bigr)
+    F(T) \;=\; \Bigl( \bigcup_{d_f \in \Dd(T)} \disc_B\bigl(d_f, \dataf(d_f)\bigr) \Bigr)
                 \setminus \Dd(T),
   \]
-  the sources that are discovered but do not yet have $\dataf$ called on them.
+  the sources exposed by accessed sources but not yet accessed themselves.
   Discovery is complete when $F(T) = \emptyset$.
 \end{definition}
 
-Next, we introduce the concept of an observation of an engine of the discovery state 
-in Definition~\ref{def:obs-equiv}, which
-denotes what the engine actually can \emph{know} about its discovery setting at given time $T$.
+By Definition~\ref{def:reach}, the frontier is empty if and only if all 
+reachable sources have been accessed, i.e., 
+$(F(T) = \emptyset \iff \mathcal D(T) = \mathrm{reach}_B(W))$.
+% The frontier is empty exactly when $\Dd(T) = \reach_B(W)$: $\Dd(T)$ contains the
+% seeds and lies within $\reach_B(W)$, the least set containing the seeds and closed
+% under $\disc_B$. An empty frontier says precisely that $\Dd(T)$ is itself closed.
+To compute $F(T)$, the engine must obtain the discovery links of each accessed
+source, e.g.\ through its metadata. An \textsf{ASK} answer alone need not expose them.
 
 \begin{definition}[Observationally equivalent states]
   \label{def:obs-equiv}
-  A discovery state $W(T)$ records the whole world, but a query engine at time $T$ has
-  access only to the \emph{observation}
+  For the impossibility result, we grant the engine the \emph{observation}
   \[
     O(T) \;=\; \bigl\langle\, \Dd(T),\; \dataf|_{\Dd(T)} \,\bigr\rangle,
   \]
-  the sources it has retrieved together with their contents. 
-  Two states $W_1(T)$ and $W_2(T)$ are \emph{observationally equivalent}, written
-  $W_1(T) \sim W_2(T)$, when $O_1(T) = O_2(T)$. Note that $F(T)$ is computable from
-  $O(T)$ and $\disc$: the extent of the frontier is observable, its contents are not. A
+  i.e.\ the full graph of every accessed source, irrespective of its interface.
+  This gives the engine at least as much information as any sequence of
+  \textsf{ASK} or BGP requests to those sources.
+  For the same $B$ and $\disc_B$, two states $W_1(T)$ and $W_2(T)$ are
+  \emph{observationally equivalent}, written $W_1(T) \sim W_2(T)$, when
+  $O_1(T) = O_2(T)$. They thus agree on $F(T)$, but need not agree on the
+  data held by its sources. A
   property of states is \emph{determined at $T$} when all states observationally
   equivalent to $W(T)$ agree on it; an engine at time $T$ can establish a property only
   if it is determined at $T$.
@@ -166,135 +127,119 @@ denotes what the engine actually can \emph{know} about its discovery setting at 
 
 \begin{theorem}[Correct delegation is undetermined under incomplete discovery]
   \label{th:undetermined}
-  Let $W(T)$ be a discovery state for which $F(T) \neq \emptyset$. Then there exist a
-  BGP $B$, a sub-BGP $B^{\prime} \subseteq B$, a set of sources
-  $S \subseteq \Dd(T)$, and two states $W_1(T)$ and $W_2(T)$, both observationally
-  equivalent to $W(T)$, such that $B^{\prime}$ is correctly delegated to $S$ in $W_1(T)$
-  but not in $W_2(T)$. Since the engine's input is $O(T)$ and all three states share it,
-  no procedure can decide whether the delegation is correct.
+  There exist a BGP $B$, a sub-BGP $B^{\prime} \subseteq B$, and two observationally
+  equivalent states $W_1(T)$ and $W_2(T)$ with $F(T) \neq \emptyset$ such that
+  delegating $B^{\prime}$ to the same $S \subseteq \Dd(T)$ is correct in $W_1(T)$
+  but not in $W_2(T)$.
 \end{theorem}
 
 \begin{proof}
-  We construct two states $W_1(T)$ and $W_2(T)$, both observationally equivalent to
-  $W(T)$, in which $B^{\prime}$ is delegated to $S$ correctly and incorrectly
-  respectively. The two agree on $\Dd_0$, $\disc$ and $\Dd(T)$, and on $\dataf$ over
-  $\Dd(T)$; they differ only beyond the frontier, which is non-empty by hypothesis.
+  Take distinct predicates $q$ and $r$ and let
+  \[
+    B^{\prime} \;=\; B \;=\; \bigl\{\, (a, q, b),\ (a, r, ?x) \,\bigr\}.
+  \]
+  In both settings the sole seed $d$ holds only $(a,q,b)$ and exposes a second
+  source $d^{*}$, which exposes no further sources. Take $S = \Dd(T) = \{d\}$,
+  so $F(T) = \{d^{*}\}$. The source $d^{*}$ is empty in $W_1(T)$, whereas in $W_2(T)$
+  \[
+    \dataf(d^{*}) \;=\; \bigl\{\, (a, r, e) \,\bigr\}.
+  \]
+  Since $d^{*} \notin \Dd(T)$, both states induce the observation $O(T)$, and so
+  $W_1(T) \sim W_2(T)$.
 
-  Take $\Dd(T) = S = \{d_1\}$ and
+  Write $G_i$ for the data reachable in $W_i(T)$. Since $B \setminus B^{\prime} =
+  \emptyset$, we have $\ev{B \setminus B^{\prime}}{G_i} = \{\mu_\emptyset\}$, the join
+  identity, and correctness reduces to $R_i = \ev{B}{G_i}$. The pattern $(a, r, ?x)$ has
+  no match within $S$, as $r \neq q$, and $(a, q, b)$ has none outside
+  $S$, where only $d^{*}$ holds data. By Definition~\ref{def:delegation},
   \[
-    B^{\prime} \;=\; B \;=\; \bigl\{\, (?s, p_1, ?o_1),\ (?s, p_2, ?o_2) \,\bigr\},
-  \]
-  \[
-    \dataf(d_1) \;=\; \bigl\{\, (s_1, p_1, o_1),\ (s_1, p_2, o_2),\ (s_2, p_1, o_3) \,\bigr\}.
-  \]
-  Fix some $d^{*} \in F(T)$, and let every reachable source other than $d_1$ and $d^{*}$
-  hold no data. The two states are then obtained by setting
-  \[
-    \dataf(d^{*}) \;=\;
-    \begin{cases}
-      \bigl\{\, (s_3, p_2, o_4) \,\bigr\} & \text{in } W_1(T), \\[2pt]
-      \bigl\{\, (s_2, p_2, o_4) \,\bigr\} & \text{in } W_2(T).
-    \end{cases}
-  \]
-  Since $d^{*} \notin \Dd(T)$, both states induce the same observation, and so
-  $W_1(T) \sim W_2(T) \sim W(T)$ holds. The reachable set differs between the two, so we
-  write $G_i$ for $G_{\reach_B(W_i)}$, the union of all data reachable in $W_i(T)$. As
-  only $d_1$ and $d^{*}$ hold data,
-  \[
-    G_1 = \dataf(d_1) \cup \bigl\{\, (s_3, p_2, o_4) \,\bigr\},
-    \qquad
-    G_2 = \dataf(d_1) \cup \bigl\{\, (s_2, p_2, o_4) \,\bigr\}.
+    R_1 \;=\; R_2 \;=\; \emptyset.
   \]
 
-  Write
-  \begin{align*}
-    \mu_1 &= \{?s \mapsto s_1,\ ?o_1 \mapsto o_1,\ ?o_2 \mapsto o_2\}, \\
-    \mu_2 &= \{?s \mapsto s_2,\ ?o_1 \mapsto o_3,\ ?o_2 \mapsto o_4\}.
-  \end{align*}
-  Neither added triple matches $(?s, p_1, ?o_1)$, so
-  $\ev{B^{\prime}}{\dataf(d^{*})} = \emptyset$ in both states. By
-  Definition~\ref{def:delegation} we therefore have
+  In $W_1(T)$ no reachable source holds an $r$-triple, so $\ev{B}{G_1} = \emptyset = R_1$
+  and the delegation is correct. In $W_2(T)$ the triple $(a, q, b)$ of $d$ joins with
+  $(a, r, e)$ of $d^{*}$, so
   \[
-    R_1 \;=\; R_2 \;=\; \ev{B^{\prime}}{\dataf(d_1)} \;=\; \{\mu_1\}.
+    \ev{B}{G_2} \;=\; \bigl\{\, \{?x \mapsto e\} \,\bigr\} \;\neq\; R_2,
   \]
-  Since $B \setminus B^{\prime} = \emptyset$ we have
-  $\ev{B \setminus B^{\prime}}{G_i} = \{\mu_\emptyset\}$, the join identity, so the
-  correctness condition reduces to $R_i = \ev{B}{G_i}$.
-
-  In $W_1(T)$ the added triple has subject $s_3$, which no $p_1$-triple mentions, so it
-  contributes no solution and
-  \[
-    \ev{B}{G_1} \;=\; \{\mu_1\} \;=\; R_1 :
-  \]
-  the delegation is correct. In $W_2(T)$ the added triple joins with
-  $(s_2, p_1, o_3) \in \dataf(d_1)$ on $?s$, so
-  \[
-    \ev{B}{G_2} \;=\; \{\mu_1, \mu_2\} \;\neq\; R_2 :
-  \]
-  the delegation is not correct.
-
-  The triple at $d^{*}$ yields no solution on its own, and $(s_2, p_1, o_3)$ yields none
-  within $d_1$; only their join does. A single conjunctive request to $d_1$ cannot produce
-  it, and neither can one to $d^{*}$, so the solution is lost precisely because the join
-  crosses the frontier. As $W_1(T)$ and $W_2(T)$ present the engine with the same
-  observation $O(T)$ while disagreeing on correctness, no procedure reading only $O(T)$
-  can decide it.
+  and the delegation is not correct. Neither $d$ nor $d^{*}$ yields this solution on its
+  own. It is lost precisely because the join crosses the frontier.
 \end{proof}
 
+% \todo{Draft (OLD): original version, kept for comparison. Label renamed.}
+% \begin{theorem}[Correct delegation is undetermined under incomplete discovery]
+%   \label{th:undetermined-old}
+%   Let $W(T)$ be a discovery state for which $F(T) \neq \emptyset$. Then there exist a
+%   BGP $B$, a sub-BGP $B^{\prime} \subseteq B$, a set of sources
+%   $S \subseteq \Dd(T)$, and two states $W_1(T)$ and $W_2(T)$, both observationally
+%   equivalent to $W(T)$, such that $B^{\prime}$ is correctly delegated to $S$ in $W_1(T)$
+%   but not in $W_2(T)$. Since the engine's input is $O(T)$ and all three states share it,
+%   no procedure can decide whether the delegation is correct.
+% \end{theorem}
 
-\begin{lemma}[An empty frontier certifies complete discovery]
-  \label{lem:frontier}
-  $F(T) = \emptyset$ if and only if $\Dd(T) = \reach_B(W)$.
-\end{lemma}
+% \begin{proof}
+%   We construct two states $W_1(T)$ and $W_2(T)$, both observationally equivalent to
+%   $W(T)$, in which $B^{\prime}$ is delegated to $S$ correctly and incorrectly
+%   respectively. The two agree on $\Dd_0$, $\disc$ and $\Dd(T)$, and on $\dataf$ over
+%   $\Dd(T)$; they differ only beyond the frontier, which is non-empty by hypothesis.
 
-\begin{proof}
-  $(\Rightarrow)$ The inclusion $\Dd(T) \subseteq \reach_B(W)$ holds by
-  Definition~\ref{def:discovery-state}. For the converse, $F(T) = \emptyset$ says exactly
-  that
-  \[
-    \disc\bigl(d_f, \dataf(d_f)\bigr) \subseteq \Dd(T)
-    \qquad \text{for every } d_f \in \Dd(T),
-  \]
-  i.e.\ that $\Dd(T)$ is closed under $\disc$; and $\Dd_0 \subseteq \Dd(T)$,
-  again by Definition~\ref{def:discovery-state}. By induction, if
-  $\Dd_i \subseteq \Dd(T)$ then
-  \[
-    \Dd_{i+1} \;=\; \Dd_i \cup \bigcup_{d \in \Dd_i} \disc\bigl(d, \dataf(d)\bigr)
-    \;\subseteq\; \Dd(T)
-  \]
-  by closure, so $\reach_B(W) = \bigcup_{i \geq 0} \Dd_i \subseteq \Dd(T)$.
+%   Take $\Dd(T) = S = \{d_1\}$ and
+%   \[
+%     B^{\prime} \;=\; B \;=\; \bigl\{\, (?s, p_1, ?o_1),\ (?s, p_2, ?o_2) \,\bigr\},
+%   \]
+%   \[
+%     \dataf(d_1) \;=\; \bigl\{\, (s_1, p_1, o_1),\ (s_1, p_2, o_2),\ (s_2, p_1, o_3) \,\bigr\}.
+%   \]
+%   Fix some $d^{*} \in F(T)$, and let every reachable source other than $d_1$ and $d^{*}$
+%   hold no data. The two states are then obtained by setting
+%   \[
+%     \dataf(d^{*}) \;=\;
+%     \begin{cases}
+%       \bigl\{\, (s_3, p_2, o_4) \,\bigr\} & \text{in } W_1(T), \\[2pt]
+%       \bigl\{\, (s_2, p_2, o_4) \,\bigr\} & \text{in } W_2(T).
+%     \end{cases}
+%   \]
+%   Since $d^{*} \notin \Dd(T)$, both states induce the same observation, and so
+%   $W_1(T) \sim W_2(T) \sim W(T)$ holds. The reachable set differs between the two, so we
+%   write $G_i$ for $G_{\reach_B(W_i)}$, the union of all data reachable in $W_i(T)$. As
+%   only $d_1$ and $d^{*}$ hold data,
+%   \[
+%     G_1 = \dataf(d_1) \cup \bigl\{\, (s_3, p_2, o_4) \,\bigr\},
+%     \qquad
+%     G_2 = \dataf(d_1) \cup \bigl\{\, (s_2, p_2, o_4) \,\bigr\}.
+%   \]
 
-  $(\Leftarrow)$ If $d \in \reach_B(W)$ then $d \in \Dd_i$ for some $i$, hence
-  \[
-    \disc\bigl(d, \dataf(d)\bigr) \subseteq \Dd_{i+1} \subseteq \reach_B(W).
-  \]
-  Thus $\reach_B(W)$ is closed under $\disc$, and $F(T) = \emptyset$ follows.
-\end{proof}
+%   Write
+%   \begin{align*}
+%     \mu_1 &= \{?s \mapsto s_1,\ ?o_1 \mapsto o_1,\ ?o_2 \mapsto o_2\}, \\
+%     \mu_2 &= \{?s \mapsto s_2,\ ?o_1 \mapsto o_3,\ ?o_2 \mapsto o_4\}.
+%   \end{align*}
+%   Neither added triple matches $(?s, p_1, ?o_1)$, so
+%   $\ev{B^{\prime}}{\dataf(d^{*})} = \emptyset$ in both states. By
+%   Definition~\ref{def:delegation} we therefore have
+%   \[
+%     R_1 \;=\; R_2 \;=\; \ev{B^{\prime}}{\dataf(d_1)} \;=\; \{\mu_1\}.
+%   \]
+%   Since $B \setminus B^{\prime} = \emptyset$ we have
+%   $\ev{B \setminus B^{\prime}}{G_i} = \{\mu_\emptyset\}$, the join identity, so the
+%   correctness condition reduces to $R_i = \ev{B}{G_i}$.
 
-\todo{Don't like the text here}
-is what makes the frontier useful: $F(T) = \emptyset$ is a
-condition the engine can test, whereas $\Dd(T) = \reach_B(W)$ is a statement about a
-set it cannot inspect. Together with Theorem~\ref{th:undetermined} it fixes exactly when
-delegation can be established at all.
+%   In $W_1(T)$ the added triple has subject $s_3$, which no $p_1$-triple mentions, so it
+%   contributes no solution and
+%   \[
+%     \ev{B}{G_1} \;=\; \{\mu_1\} \;=\; R_1 :
+%   \]
+%   the delegation is correct. In $W_2(T)$ the added triple joins with
+%   $(s_2, p_1, o_3) \in \dataf(d_1)$ on $?s$, so
+%   \[
+%     \ev{B}{G_2} \;=\; \{\mu_1, \mu_2\} \;\neq\; R_2 :
+%   \]
+%   the delegation is not correct.
 
-\begin{corollary}[Delegation requires complete discovery]
-  \label{cor:complete-discovery}
-  The correctness of every delegation of a sub-BGP $B^{\prime} \subseteq B$ to a set
-  $S \subseteq \Dd(T)$ is determined at $T$ if and only if $F(T) = \emptyset$.
-\end{corollary}
-
-\begin{proof}
-  $(\Leftarrow)$ Let $F(T) = \emptyset$ and let $W_1(T), W_2(T)$ be observationally
-  equivalent to $W(T)$. As $F(T)$ is computable from $O(T)$, both have an empty frontier,
-  so $\Dd = \reach_B(W) = \Dd(T)$ in both by Lemma~\ref{lem:frontier}. Then
-  $G_{\Dd} = \bigcup_{e \in \Dd(T)} \dataf(e)$ agrees in both, and since
-  $S \subseteq \Dd(T) = \Dd$, so do $G_{\Dd \setminus S}$ and $\dataf(d)$ at each
-  $d \in S$. Every term of the condition of Definition~\ref{def:delegation} therefore
-  agrees, and with it the verdict.
-
-  $(\Rightarrow)$ By contraposition. If $F(T) \neq \emptyset$, then
-  Theorem~\ref{th:undetermined} supplies a $B^{\prime}$, an $S$, and two states
-  observationally equivalent to $W(T)$ that disagree on the correctness of delegating
-  $B^{\prime}$ to $S$. That delegation is not determined at $T$.
-\end{proof}
-
+%   The triple at $d^{*}$ yields no solution on its own, and $(s_2, p_1, o_3)$ yields none
+%   within $d_1$; only their join does. A single conjunctive request to $d_1$ cannot produce
+%   it, and neither can one to $d^{*}$, so the solution is lost precisely because the join
+%   crosses the frontier. As $W_1(T)$ and $W_2(T)$ present the engine with the same
+%   observation $O(T)$ while disagreeing on correctness, no procedure reading only $O(T)$
+%   can decide it.
+% \end{proof}

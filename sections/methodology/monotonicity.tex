@@ -6,7 +6,7 @@
 In classical discovery-based querying, a result is sound the moment it is produced: as
 $\Dd(T)$ grows, so does $G_{\Dd(T)}$, and BGP evaluation is monotone. Claims break this,
 as discovering a composite can disregard triples that were already used. 
-We define this for an answer an engine can compute at time $T$.
+We define this for the answer over the sources accessed by time $T$.
 
 \begin{definition}[Answer at time $T$]
 \label{def:answer-at-T}
@@ -20,7 +20,7 @@ and $\Omega(T) = \ev{B}{G^{T}}$. The answer is \emph{monotone} if
 $\Omega(T) \subseteq \Omega(T')$ whenever $T \leq T'$.
 \end{definition}
 
-Once discovery is complete, $\Dd(T) = \Dd$ by Lemma~\ref{lem:frontier} and
+Once discovery is complete, $\Dd(T) = \Dd$ and
 $G^{T} = G^{\alpha}_{\Dd}$, so $\Omega(T)$ is the answer under claims. Without claims,
 $G^{T} = G_{\Dd(T)}$ and $\Omega$ is monotone.
 
@@ -32,7 +32,7 @@ There is a setting with times $T \leq T'$ such that $\Omega(T) \not\subseteq \Om
 \begin{proof}
 Take $B = \{(?s, p, ?o)\}$ and a composite $c$ that claims $\tau = (s, p, o)$. Let a
 base source $d \notin \Dd_c$ hold $\tau$ while $\tau \notin \dataf(c)$, and let $d$ be
-retrieved before $c$. If $\Dd(T) = \{d\}$, then
+accessed before $c$. If $\Dd(T) = \{d\}$, then
 $\mu = \{?s \mapsto s,\ ?o \mapsto o\} \in \Omega(T)$. Once $c \in \Dd(T')$, $c$ claims
 $\tau$, so $\tau$ is no longer admitted from $d$, nor from $c$ as $\tau \notin \dataf(c)$.
 Hence $\mu \notin \Omega(T')$.
@@ -43,8 +43,11 @@ is a statement by $d$ with subject in namespace $c$.
 This is exactly the kind of
 triple the adversary of Theorem~\ref{th:undetermined} places behind
 the discovery frontier, and exactly what Theorem~\ref{th:claim-delegation} needs disregarded.
-Non-monotonicity is thus the price of delegation under incomplete discovery rather than
-an artefact of our definitions.~\todo{Formalise as a necessity result?}
+Theorem~\ref{th:necessity} below shows that every semantics permitting delegation behaves
+this way. Non-monotonicity is thus the price of delegation under incomplete discovery
+rather than an artefact of our definitions.~\todo{Draft: forward reference to the
+necessity result. Proposition~\ref{prop:non-monotone} is now an instance of
+Theorem~\ref{th:necessity}, consider dropping it.}
 Subject authority shows the same effect, as the extra lookups that check whether a triple
 is authoritative can invalidate results but never contribute new
 ones~\cite{harth2012completeness}.
@@ -76,3 +79,126 @@ $\Dd(T')$ gives $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$.
 Which triples are covered depends on admissibility. For namespace claims it follows from
 where a triple is stored, which Section~\ref{sec:namespace-claims} uses to resolve claim
 status in practice.
+
+\todo{Draft: necessity and minimality results. Check the proofs, shorten, and consider
+moving the proofs to the appendix.}
+\subsubsection{Necessity and Minimality}
+\label{sec:necessity}
+
+We now show that no semantics permitting delegation avoids retraction, and that claims
+disregard no more than delegation requires. We compare semantics that, like
+Definition~\ref{def:answer-at-T}, answer a query over the sources accessed so far.
+
+\begin{definition}[Prefix semantics]
+\label{def:prefix-semantics}
+A \emph{prefix semantics} $\mathcal{S}$ assigns to every BGP $B$ and finite
+$A \subseteq \Du$ an answer $\mathcal{S}_B(A)$ that depends only on $B$, on $\dataf$
+restricted to $A$, and on the effective claims $\alpha_d$ of the sources $d \in A$. Its
+answer at time $T$ is $\mathcal{S}_B(\Dd(T))$, and $\mathcal{S}$ is \emph{monotone} if
+$\mathcal{S}_B(\Dd(T)) \subseteq \mathcal{S}_B(\Dd(T'))$ whenever $T \leq T'$. We call
+$\mathcal{S}$
+\begin{itemize}
+  \item \emph{subtractive} if $\mathcal{S}_B(A) \subseteq \ev{B}{G_A}$,
+  \item \emph{conservative} if $\mathcal{S}_B(A) = \ev{B}{G_A}$ whenever no source of
+        $A$ claims a triple,
+  \item \emph{compositional} if
+        $\mathcal{S}_B(A) = \mathcal{S}_{B'}(A) \bowtie \mathcal{S}_{B \setminus B'}(A)$
+        for every $B' \subseteq B$,
+  \item \emph{delegation-sound} if
+        $\Phi_c\bigl(\mathcal{S}_{B'}(A)\bigr) = \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)$
+        for every composite $c \in A$ and non-empty $B'$.
+\end{itemize}
+\end{definition}
+
+As a function of $A$, a prefix semantics does not depend on the order of discovery, and
+it can use a claim only once the claimant is accessed. Conservativity demands that
+sources declaring nothing exclude nothing. Authority types~\cite{harth2012completeness}
+violate it, as they exclude triples on the identity of the source alone, which is why
+they remain monotone. Compositionality makes the answer independent of the plan, and
+delegation soundness is the equality of Theorem~\ref{th:claim-delegation}. The
+\emph{claim semantics} $\mathcal{S}^{\alpha}_B(A) := \ev{B}{G^{T}}$ with
+$\Dd(T) = A$ answers $\Omega(T)$ at $T$. It is subtractive, conservative and
+compositional, and under Assumption~\ref{as:disjoint} it is delegation-sound by
+Theorem~\ref{th:claim-delegation} applied to $A$.
+
+\begin{theorem}[Delegation forces non-monotonicity]
+\label{th:necessity}
+No conservative and delegation-sound prefix semantics is monotone in every discovery
+setting.
+\end{theorem}
+
+\begin{proof}
+  Let $\mathcal{S}$ be conservative and delegation-sound. Take
+  $B = \{(?s, p, ?o)\}$ and $\tau = (s, p, o)$. The setting has a seed $d_0$ with
+  $\dataf(d_0) = \emptyset$ and $\disc_B(d_0, \emptyset) = \{c, d^{*}\}$, a composite
+  $c$ with $\dataf(c) = \emptyset$ and $\alpha_c(\tau) = 1$, and a base source $d^{*}$
+  with $\dataf(d^{*}) = \{\tau\}$. Both $\Dd(T) = \{d_0, d^{*}\}$ and
+  $\Dd(T') = \{d_0, c, d^{*}\}$ are discovery states with $T \leq T'$.
+
+  Let $\mu = \{?s \mapsto s,\ ?o \mapsto o\}$. No source of $\Dd(T)$ claims a triple, so
+  by conservativity $\mathcal{S}_B(\Dd(T)) = \ev{B}{\{\tau\}} \ni \mu$. As
+  $\mu(B) = \{\tau\}$ and $c$ claims $\tau$, $\Phi_c$ keeps $\mu$ from any set that
+  contains it. Delegation soundness at $\Dd(T')$ thus gives
+  $\mu \in \mathcal{S}_B(\Dd(T'))$ only if $\mu \in \ev{B}{\dataf(c)} = \emptyset$.
+  Hence $\mu \in \mathcal{S}_B(\Dd(T)) \setminus \mathcal{S}_B(\Dd(T'))$.
+\end{proof}
+
+The source $d^{*}$ is the adversary of Theorem~\ref{th:undetermined}. Accessed after
+$c$, it sits behind the frontier while $B$ is delegated to $c$, and delegation soundness
+is what makes that delegation correct. Accessed before $c$, it contributes $\mu$ before
+the claim of $c$ is observed.
+
+\begin{theorem}[Claims are minimal]
+\label{th:minimal}
+Let $\mathcal{S}$ be a subtractive, compositional and delegation-sound prefix semantics.
+Then $\mathcal{S}_B(A) \subseteq \mathcal{S}^{\alpha}_B(A)$ for every BGP $B$ and finite
+$A \subseteq \Du$. Consequently, if
+$\mu \in \mathcal{S}^{\alpha}_B(\Dd(T)) \setminus \mathcal{S}^{\alpha}_B(\Dd(T'))$
+with $T \leq T'$, then $\mathcal{S}$ does not report $\mu$ at $T$ or retracts it by $T'$.
+\end{theorem}
+
+\begin{proof}
+  Write $G^{A}$ for $G^{T}$ with $\Dd(T) = A$. Let $\mu \in \mathcal{S}_B(A)$. As
+  $\mathcal{S}$ is subtractive, $\mathrm{dom}(\mu) = \mathrm{var}(B)$ and
+  $\mu(B) \subseteq G_A$ by~\eqref{eq:bgp-match}. Suppose some $\tau \in \mu(B)$ is not
+  in $G^{A}$. Then $\tau \in \dataf(d)$ for some $d \in A$ that does not claim $\tau$,
+  and some $c \in A \setminus \{d\}$ claims $\tau$. Moreover $\tau \notin \dataf(c)$, as
+  $\tau$ would otherwise be admitted from $c$.
+
+  Choose $t \in B$ with $\mu(t) = \tau$ and let $B' = \{t\}$. By compositionality
+  $\mu = \mu_1 \cup \mu_2$ for compatible $\mu_1 \in \mathcal{S}_{B'}(A)$ and
+  $\mu_2 \in \mathcal{S}_{B \setminus B'}(A)$. As $\mathcal{S}$ is subtractive,
+  $\mathrm{dom}(\mu_1) = \mathrm{var}(t)$, so $\mu_1(B') = \{\mu(t)\} = \{\tau\}$, which
+  $c$ claims. Delegation soundness gives
+  $\mu_1 \in \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)$ and so $\tau \in \dataf(c)$, a
+  contradiction. Hence $\mu(B) \subseteq G^{A}$ and
+  $\mu \in \mathcal{S}^{\alpha}_B(A)$ by~\eqref{eq:bgp-match}.
+
+  For the consequence, $\mu \notin \mathcal{S}^{\alpha}_B(\Dd(T')) \supseteq
+  \mathcal{S}_B(\Dd(T'))$.
+\end{proof}
+
+Under Assumption~\ref{as:disjoint} the claim semantics is itself subtractive,
+compositional and delegation-sound, so it is the greatest such semantics. It reports
+every solution as early as any of them, and each solution it retracts is retracted or
+withheld by all of them. The proof needs delegation for single patterns. A semantics
+that admits delegation only for some fixed $B'$ can keep solutions that mix a claimed
+triple held elsewhere with unclaimed ones, as $\overline{\Phi}_c$ passes them to the
+rest of the plan.
+
+Writing $H_c$ for the triples $c$ claims, Assumption~\ref{as:disjoint} gives
+$G^{\alpha}_{\Dd} = G_{\Dd} \setminus \bigcup_{c} (H_c \setminus \dataf(c))$. Read as a
+denial constraint violated by single triples, a claimed triple held outside its claimant
+admits exactly one maximal subset repair~\todo{cite Arenas, Bertossi, Chomicki, PODS
+1999}, and claims answer over it.
+
+\begin{remark}[Withholding]
+\label{rem:withholding}
+An engine can keep its \emph{output} monotone by reporting a solution of $\Omega(T)$
+only once it is stable. Solutions over covered triples are stable by
+Lemma~\ref{lem:covered-stable}, but whether a triple is covered depends on claimants that
+may lie behind the frontier. In general this is settled only when $F(T) = \emptyset$,
+unless admissibility identifies the possible claimant of a
+triple, as namespace claims do (Section~\ref{sec:namespace-claims}). Without that, a
+monotone engine gives up incremental results for data that might be claimed.
+\end{remark}
