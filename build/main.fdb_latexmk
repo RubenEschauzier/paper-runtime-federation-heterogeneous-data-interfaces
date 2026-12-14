@@ -1,15 +1,15 @@
 # Fdb version 4
-["bibtex build/main"] 1797284821.72289 "build/main.aux" "build/main.bbl" "build/main" 1797284823.15213 0
+["bibtex build/main"] 1797284943.23791 "build/main.aux" "build/main.bbl" "build/main" 1797284944.61506 0
   "./ACM-Reference-Format.bst" 1786901164 94292 6c9c536013d461258ea4a4813fe90aa8 ""
   "./references/references.bib" 1797256580.30915 18075 df3e3d2ca8658e56d21b2321520b039c ""
-  "build/main.aux" 1797284822.83208 22077 b68c8c5173f4b18757942f70555c8920 "pdflatex"
+  "build/main.aux" 1797284944.30062 21626 fda582b7802764a0fa7699a2f40e471c "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1797284821.82559 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797284823.15231 0
+["pdflatex"] 1797284943.33095 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797284944.61522 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1797246355.07708 9948 28722ec559a59453c9d2d34d8ba89497 ""
+  "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1797284941.76222 9565 da3966b0a32786df2d5cb615eb5aeb6f ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/libertine/lbtn_25tcsq.enc" 1490131464 2921 8ca0eb0831f9bc5da080d3697cfe67bf ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/libertine/lbtn_76gpa5.enc" 1490131464 2933 9ad527ce78d7c5fa0a642dead095f172 ""
@@ -249,9 +249,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1796818683.33101 121874 ab3e7308484eb2be849a0198603b06c5 ""
-  "build/main.aux" 1797284822.83208 22077 b68c8c5173f4b18757942f70555c8920 "pdflatex"
-  "build/main.bbl" 1797284821.81959 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
-  "build/main.out" 1797284822.83308 4136 29610175da16174ef1e0ae7e9e727f67 "pdflatex"
+  "build/main.aux" 1797284944.30062 21626 fda582b7802764a0fa7699a2f40e471c "pdflatex"
+  "build/main.bbl" 1797284943.3249 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
+  "build/main.out" 1797284944.30067 3874 7f12a70ebc4ff0850e4ffd6d78cecc7f "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/parallel-routing.pdf" 1791964957.96206 12730 369fd02e22eec86e2070c55f16235cbc ""
   "figures/results/fedshop-full/class-ratios-composite-sources-fedshop-full.pdf" 1796829718.93427 13671 635f3393f8c186dc7954e9b34cabf4ce ""
@@ -271,7 +271,7 @@
   "figures/results/solidbench/load-cpu-time-solidbench.pdf" 1796830472.50517 12969 7f85e306d796876c0dfbef4ec498fecd ""
   "figures/static-plan.pdf" 1791811189.91776 9706 cad0494120b61a5a4e4fc424a4d65523 ""
   "figures/stem-eddy.pdf" 1791964957.96206 15627 9c19355c38d258c8fc1dc3426b557372 ""
-  "main.tex" 1797246355.07708 9948 28722ec559a59453c9d2d34d8ba89497 ""
+  "main.tex" 1797284941.76222 9565 da3966b0a32786df2d5cb615eb5aeb6f ""
   "reviewing.tex" 1789552718.0583 980 d51272bd43b3bc8006ca62ad1404a4e2 ""
   "sections/conclusion/conclusion.tex" 1796916419.68728 0 d41d8cd98f00b204e9800998ecf8427e ""
   "sections/evaluation/evaluation.tex" 1797242436.39725 14453 db6de9e478c62eb0146b04b8bc682573 ""
