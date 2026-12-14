@@ -1,86 +1,52 @@
 \section{Subject-Namespace Claims}
 \label{sec:namespace-claims}
-\todo{Mention the assumption of fedup}
+\todo{Change section name}
 The results so far hold for any admissibility function satisfying
-Assumption~\ref{as:disjoint}. Two further questions need more structure: when a
-sub-query whose patterns have variable subjects can be delegated, and how an engine
-settles claim status in practice. Both rely on claims that are decided by the subject of
-a triple alone.
+Assumption~\ref{as:disjoint}. To decide when delegation saves work, we restrict to
+claims decided by a single attribute. Such claims partition the data on that attribute,
+except that the participants declare the partitioning and the engine discovers it during
+execution, without a global catalogue. For a triple $t$ and a position
+$k \in \{1,2,3\}$, write $\pi_k(t)$ for the term of $t$ at position $k$.
 
-\begin{definition}[Subject-determined claims]
-\label{def:subject-determined}
-Claims are \emph{subject-determined} if for every composite $c$ there is a set of terms
-$S_c$ such that $\alpha_c(t) = 1$ iff $\mathrm{subj}(t) \in S_c$.
+\begin{definition}[Position-determined claims]
+\label{def:position-determined}
+Claims are \emph{determined by position $k$} if for every composite $c$ there is a set
+of terms $K_c$ such that $\alpha_c(t) = 1$ iff $\pi_k(t) \in K_c$. For $k = 1$ we call
+them \emph{subject-determined}.
 \end{definition}
 
-For this work we instantiate admissibility by namespaces, as discovery-based querying on
-the Web identifies sources by IRI. With $\mathrm{ns}(c)$ the namespace of the IRI of $c$,
+Subject-determined claims match a common publishing practice, in which data about an
+entity is published under its identifier~\cite{harth2012completeness}, much as a tuple
+is stored with its key. They partition the data horizontally by entity and suit stars on
+a shared subject, a common join shape in graph workloads. Object-determined claims mirror
+them. Predicate-determined claims partition the data vertically, and as predicates are
+typically constants in patterns, delegation under them reduces to source selection. We
+leave object and predicate-determined and mixed claims to future work and use subject-determined
+claims from here on.
+
+In RDF, which identifies both entities and sources by IRI, subject-determined claims are
+naturally expressed by namespaces. With $\mathrm{ns}(c)$ the namespace of the IRI of $c$,
 \[
   \rho_c(t) = 1 \iff \mathrm{subj}(t) \in \mathrm{ns}(c),
 \]
-and a composite that declares claims its whole namespace, $\sigma_c = \rho_c$. Claims are
-then subject-determined with $S_c = \mathrm{ns}(c)$. A composite with namespace
-\url{http://example.org/} thus claims every triple whose subject starts with it.
-$\rho_c$ depends only on the identity of $c$, so the engine knows it as soon as it
-discovers $c$, whatever lies behind the frontier. Admissibility bounds what $c$ may
-\emph{claim}, not what it may \emph{aggregate}; for the latter, write
-$\mathrm{iri}(d)$ for the IRI of a source $d$.
+and a composite that declares claims its whole namespace, $\sigma_c = \rho_c$. A
+composite thus claims a prefix range of subject IRIs, such as all subjects starting with
+\url{http://example.org/}, and claims are subject-determined with $K_c = \mathrm{ns}(c)$.
+$\rho_c$ depends only on the identity of $c$,
+so the engine knows it as soon as it discovers $c$, whatever lies behind the frontier.
 
-\begin{assumption}[Namespace aggregation]
-\label{as:ns-aggregation}
-A composite aggregates every source in its namespace: if
-$\mathrm{iri}(d) \in \mathrm{ns}(c)$ then $d \in \Dd_c$.
-\end{assumption}
-
-The picture is that of horizontal partitioning, with each composite the sole source of
-record for a region of the subject space. The difference is that the partitioning is
-declared by the participants rather than imposed by a coordinator, so no global catalogue
-of it exists and both the participants and the partitioning are discovered during
-execution. Assumption~\ref{as:disjoint} holds when no composite's namespace extends
-another's. Disjoint aggregation alone does not suffice: a composite on
+Assumption~\ref{as:disjoint} holds when no composite's namespace extends another's.
+Disjoint aggregation alone does not suffice, as a composite on
 \url{http://example.org/} and one on \url{http://example.org/a/} may aggregate disjoint
 documents and still both claim a triple about \url{http://example.org/a/x}.
 
-\subsection{Resolving claim status}
-\label{sec:claim-status}
-
-Call $t \in \dataf(d)$ \emph{local} if no composite namespace separates its subject from
-its source: for every composite $c$, $\mathrm{subj}(t) \in \mathrm{ns}(c)$ implies
-$\mathrm{iri}(d) \in \mathrm{ns}(c)$. Under Assumption~\ref{as:ns-aggregation} a local
-triple is covered, since a composite claiming it has $\mathrm{subj}(t) \in \mathrm{ns}(c)$,
-hence $d \in \Dd_c$ and $t \in \dataf(c)$. By Lemma~\ref{lem:covered-stable}, solutions
-built from local triples are sound as soon as they are produced; only solutions using a
-non-local triple, a statement about a resource in another namespace, can be invalidated
-by later discovery.
-
-\begin{remark}[Resolving claim status by request]
-\label{rem:claim-lookup}
-In practice the engine need not wait for discovery to settle whether a non-local triple
-$t$ is claimed. By Assumption~\ref{as:disjoint} at most one composite can claim $t$, and
-under namespace admissibility its location is fixed by $\mathrm{subj}(t)$ alone: it is the
-composite, if any, whose namespace contains $\mathrm{subj}(t)$. The engine can therefore
-resolve the claim status of $t$ with a request to this possible aggregator, for example
-by looking up an advertised composite along the path of $\mathrm{subj}(t)$ and, if one
-claims $t$, asking it whether it holds $t$. Including these lookups in $\disc$ makes the
-aggregator part of $\reach_B(W)$, so the outcome agrees with the answer under claims. An
-engine that resolves the status of every non-local triple before using it emits only
-solutions that remain valid, at the cost of one lookup per foreign namespace and one
-membership check per non-local triple, rather than a wait for the frontier to empty.
-This mirrors authoritative reasoning~\cite{hogan2009authoritative} and authoritative
-lookups~\cite{harth2012completeness}, which dereference the document of a term to decide
-whether a triple about it counts. The lookup here targets the aggregator of a namespace
-rather than the document of a single IRI.~\todo{Mechanism for advertising a
-composite, and for establishing that none exists: storage description, link header?}
-\end{remark}
-
 \subsection{Star- and chain-shaped sub-queries}
+\todo{Finish and improve this section}
 \label{sec:shapes}
 
-Theorem~\ref{th:claim-delegation} makes delegation correct for every $B'$. What it saves
-depends on the base plan, the second term of $R^{*}$. Results that $c$ already supplies
-are discarded by $\overline{\Phi}_c$, but only after the base plan has produced them.
-Delegation pays off when the base plan recognises such results early, or does not need the
-triples $c$ claims at all. The latter holds for sub-queries without mixed solutions \todo{What is this}.
+The plan of Definition~\ref{def:claim-delegation} partitions the solutions of $B'$
+between $c$ and the base plan. When no solution combines triples that $c$ claims with triples it does not
+claim, we can instead partition the data before evaluating $B'$.
 
 \begin{definition}[Claim-uniform sub-query]
 \label{def:uniform}
@@ -89,42 +55,46 @@ every $\mu \in \ev{B'}{G}$ has $c$ claim either every triple of $\mu(B')$ or non
 them.
 \end{definition}
 
-For a claim-uniform $B'$, a solution with one triple that $c$ does not claim uses no
-triple that $c$ claims, so the base plan may disregard the claim of $c$ for the patterns
-of $B'$.
+For a non-empty, claim-uniform $B'$, the solutions kept by $\overline{\Phi}_c$ use
+no triple that $c$ claims. We thus have
+\[
+  R^{*} \;=\; \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)
+  \;\uplus\; \ev{B'}{G \setminus H_c}.
+\]
+The base plan can therefore omit the triples in $H_c$ altogether for $B'$, rather
+than discard the solutions that $c$ supplies after producing them locally.
 
 Subject-determined claims make the claim status of a matched triple a function of the
 binding of its subject. For a star whose patterns share the subject variable $?s$, all
 triples matched by a solution $\mu$ have subject $\mu(?s)$, so either $c$ claims all of
 them or none. The star is therefore claim-uniform for every composite, whatever the data,
-and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in S_c$. Under subject
+and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in K_c$. For claims determined by another position $k$, the same holds for stars that share a variable at position $k$. Under subject
 authority~\cite{harth2012completeness} such a star is not completely answerable, as no
 pattern binds $?s$ to an IRI that identifies the authoritative document. A composite that
-aggregates its namespace removes this obstacle for the subjects it claims. Patterns with distinct
-subject variables, as in chains, admit mixed solutions.
+aggregates its namespace removes this obstacle for the subjects it claims. In a chain
+$\{(?s,p,?x), (?x,q,?y)\}$, however, $\mu(?s)$ may lie in $K_c$ while $\mu(?x)$
+does not. The base plan then needs the first triple even though $c$ claims it.
 
 \todo{Formalise when the base plan recognises results that $c$ already supplies, under
 subject-determined claims. Considerations.
-(1) A solution $\mu$ is fully claimed by $c$ iff every subject of $\mu(B')$ lies in $S_c$.
+(1) A solution $\mu$ is fully claimed by $c$ iff every subject of $\mu(B')$ lies in $K_c$.
 Its claim status is thus decided by any sub-pattern $P \subseteq B'$ whose variables
 include all subject variables of $B'$ (anchor variables). Constant subjects are known
 upfront.
 (2) Asymmetry. ``Not fully claimed'' is decided as soon as one bound subject lies outside
-$S_c$, so such partial results are kept without further checks. ``Fully claimed'' needs
+$K_c$, so such partial results are kept without further checks. ``Fully claimed'' needs
 all subject variables bound.
 (3) Star. One subject variable, so decided at the first pattern. Claim-uniform, so the base
 plan never needs the claimed triples of $B'$ and fetches nothing from the namespace of $c$
 for $B'$. This needs unclaimed triples held by $c$ to be found through the sources it
 aggregates (formerly Assumption ``reachable aggregation'', $\Dd_c \subseteq \Dd$).
 (4) Chain of size 2. The first pattern binds both subject variables, so also decided at the
-first pattern. Not claim-uniform ($?s$ in $S_c$, $?x$ outside), so the claimed triples are
+first pattern. Not claim-uniform ($?s$ in $K_c$, $?x$ outside), so the claimed triples are
 still needed. Saves join work, not fetches.
 (5) Chain of size $n$. Decided only after the first $n-1$ patterns ($n-2$ joins along the
 chain), so little can be pruned. Stars and size-2 chains are therefore the attractive
 candidates (star-first heuristic, Section~\ref{sec:planning}).
 (6) Where the base plan gets claimed triples from. They are admitted only from $c$
-(Lemma~\ref{lem:exclusive}). Local triples can be read from documents in $\Dd_c$
-(Assumption~\ref{as:ns-aggregation}), non-local ones need the lookup of
-Remark~\ref{rem:claim-lookup}.
+(Lemma~\ref{lem:exclusive}).
 (7) Tie $\overline{\Phi}_c$ to routing, as the filter on the base copy that declines $c$
 (Section~\ref{sec:routing}).}

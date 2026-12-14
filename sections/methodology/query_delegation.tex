@@ -15,88 +15,79 @@ Suppose $\tau$ is admitted from some $d \neq c$. The second clause of
 holds and $d$ claims $\tau$, contradicting Assumption~\ref{as:disjoint}.
 \end{proof}
 
-A delegated composite answers over all of $\dataf(c)$, so its answer must be filtered
-to what the claim semantics admits. The engine can always check the claim of $c$, as
-$\alpha_c$ is known once $c$ is accessed. For a BGP $B'$ we therefore keep the solutions
-whose matched triples are all claimed by $c$,
-\[
-  \Phi_c(\Omega) \;=\; \bigl\{\, \mu \in \Omega \;\bigm|\; \alpha_c(\tau) = 1
-  \text{ for every } \tau \in \mu(B') \,\bigr\}.
-\]
+A composite answers over all of $\mathrm{data}(c)$, including triples it does not claim. 
+We therefore restrict its answer to solutions consisting entirely of triples it claims.
+Unlike the plan of Definition~\ref{def:delegation},
+we therefore partition the solutions of $B'$ rather than the sources. The engine takes
+the solutions that consist of triples $c$ claims from $c$. All remaining solutions,
+including those that combine claimed and unclaimed triples, come from the \emph{base
+plan}, which evaluates $B'$ as it would without delegation.
 
-Under incomplete discovery, a source behind the frontier may still violate the
-exclusive-group condition~\eqref{eq:exclusive-group}. It may even hold a triple that
-a composite $c$ claims. By Lemma~\ref{lem:exclusive}, however, such a triple is
-admitted only from $c$, so no other source contributes it to $G = G^{\alpha}_{\Dd}$,
-whether it has been discovered or not. Filtering the answer of $c$ with $\Phi_c$ thus
-yields exactly the solutions of $B'$ that consist of triples $c$ claims. We take the
-remaining solutions from the rest of the plan, which evaluates $B'$ as usual and drops
-what $c$ already supplies. With
+\begin{definition}[Claim delegation]
+\label{def:claim-delegation}
+Let $c \in \Dd(T)$ be a composite, $B' \subseteq B$ non-empty, and $G = G^{\alpha}_{\Dd}$.
+Write $H_c := \{\, \tau \in \Tt \mid \alpha_c(\tau) = 1 \,\}$ for the triples $c$ claims.
+For a set of solutions $\Omega$ of $B'$, let
 \[
-  \overline{\Phi}_c(\Omega) \;=\; \Omega \setminus \Phi_c(\Omega)
+  \Phi_c(\Omega) \;=\; \bigl\{\, \mu \in \Omega \;\bigm|\; \mu(B') \subseteq H_c \,\bigr\}
 \]
-the solutions $\mu$ with at least one triple of $\mu(B')$ that $c$ does not claim, let
+and $\overline{\Phi}_c(\Omega) = \Omega \setminus \Phi_c(\Omega)$. The claim-delegated
+plan obtains for $B'$
 \[
   R^{*} \;:=\; \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr) \;\cup\;
   \overline{\Phi}_c\bigl(\ev{B'}{G}\bigr).
 \]
+\end{definition}
 
 \begin{theorem}[Delegation to a claim]
 \label{th:claim-delegation}
-Under Assumption~\ref{as:disjoint}, let $c \in \Dd(T)$ be a composite and $B' \subseteq B$
-non-empty. Then
+Under Assumption~\ref{as:disjoint}, let $c$, $B'$ and $G$ be as in
+Definition~\ref{def:claim-delegation}. Then
 \[
-  \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr) \;=\; \Phi_c\bigl(\ev{B'}{G}\bigr),
+  \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr) \;=\; \Phi_c\bigl(\ev{B'}{G}\bigr).
 \]
-and the engine can establish this equality at $T$ from $\alpha_c$ alone.
-Consequently, $R^{*} = \ev{B'}{G}$ with disjoint terms.
+Consequently, $R^{*} = \ev{B'}{G}$ and $\ev{B}{G} = R^{*} \bowtie \ev{B \setminus B'}{G}$.
 \end{theorem}
 
 \begin{proof}
-  Write $H_c := \{\, \tau \in \Tt \mid \alpha_c(\tau) = 1 \,\}$ for the triples $c$ claims.
-  For any graph $G'$, a solution $\mu \in \ev{B'}{G'}$ is kept by $\Phi_c$ exactly when
-  $\mu(B') \subseteq G' \cap H_c$, so by \eqref{eq:bgp-match}
-  \[
-    \Phi_c\bigl(\ev{B'}{G'}\bigr) \;=\; \ev{B'}{G' \cap H_c}.
-  \]
-  Applying this to both sides, it suffices to show $\dataf(c) \cap H_c = G \cap H_c$.
+  For any graph $X$ and $\mu \in \ev{B'}{X}$, $\mu(B') \subseteq X$ by
+  \eqref{eq:bgp-match}, so $\Phi_c$ keeps $\mu$ exactly when $\mu(B') \subseteq H_c$. Hence
+  $\Phi_c\bigl(\ev{B'}{X}\bigr) = \ev{B'}{X \cap H_c}$ for every graph $X$. We use this
+  identity twice, once for each side of the theorem,
+  \begin{align*}
+    \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)
+      &\;\overset{(a)}{=}\; \ev{B'}{\dataf(c) \cap H_c} \\
+      &\;\overset{(b)}{=}\; \ev{B'}{G \cap H_c}
+       \;\overset{(c)}{=}\; \Phi_c\bigl(\ev{B'}{G}\bigr).
+  \end{align*}
+  Step (a) is the identity for $X = \dataf(c)$, and step (c) is the identity for $X = G$,
+  read from right to left. Step (b) requires $\dataf(c) \cap H_c = G \cap H_c$.
   ($\subseteq$) A triple of $\dataf(c)$ that $c$ claims is admitted from $c$ by the first
   clause of \eqref{eq:admitted}, and $c \in \Dd$, so it lies in $G$. ($\supseteq$) A triple
   of $G$ that $c$ claims lies in $\dataf(c)$ by Lemma~\ref{lem:exclusive}.
 
-  The argument holds for every choice of source data under
-  Assumption~\ref{as:disjoint}. Once $\alpha_c$ is known, the engine can thus establish
-  the equality without retrieving $\dataf(c)$. To obtain the claimed solutions, it
-  sends $B'$ to $c$ and applies $\Phi_c$ to the answer.
-
   For the consequence, substituting the equality into $R^{*}$ gives
   \[
     R^{*} \;=\; \Phi_c\bigl(\ev{B'}{G}\bigr) \cup \overline{\Phi}_c\bigl(\ev{B'}{G}\bigr)
-    \;=\; \ev{B'}{G},
+    \;=\; \ev{B'}{G}.
   \]
-  as $\Phi_c$ and $\overline{\Phi}_c$ split $\ev{B'}{G}$ into two disjoint parts, which are
-  the two terms of $R^{*}$. A BGP evaluates to the join of its patterns, and $\bowtie$ is
-  associative and commutative, so $B' \subseteq B$ gives
-  \[
-    \ev{B}{G} \;=\; \ev{B'}{G} \bowtie \ev{B \setminus B'}{G}
-    \;=\; R^{*} \bowtie \ev{B \setminus B'}{G}.
-  \]
-  This is the correctness condition of Definition~\ref{def:delegation}, with $R^{*}$ as
-  the answer to $B'$ and the claim semantics as reference
-  (Definition~\ref{def:claim-semantics}).
+  A BGP evaluates to the join of its patterns, and $\bowtie$ is associative and
+  commutative, so $\ev{B}{G} = \ev{B'}{G} \bowtie \ev{B \setminus B'}{G}
+  = R^{*} \bowtie \ev{B \setminus B'}{G}$.
 \end{proof}
 
-Theorem~\ref{th:claim-delegation} recovers the exclusivity of~\eqref{eq:exclusive-group}
-for the triples $c$ claims, by construction rather than by observation. The adversary of
-Theorem~\ref{th:undetermined} can still place triples behind the frontier, but a triple
-that $c$ claims is not admitted from any other source, so it cannot add solutions to the
-claimed fragment. These solutions also never need to be retracted. Every triple of
-$\mu(B')$ is held by its claimant, so it is covered (Definition~\ref{def:covered}), and
-the argument of Lemma~\ref{lem:covered-stable} applies.
-
-Correctness thus holds for every $B'$. What delegation saves, and how the base plan
-recognises results that $c$ already supplies, depends on the admissibility function.
-Section~\ref{sec:shapes} settles this for namespace claims.
+The equality holds independently of the data of other sources. 
+Hence, once the engine observes the claim of $c$, 
+it can establish the correctness of claim delegation even under incomplete discovery,
+in contrast to delegation to sources in general (Theorem~\ref{th:undetermined}).
+The engine sends $B'$ to $c$ and applies $\Phi_c$ to the answer. These solutions
+depend only on $\alpha_c$ and $\dataf(c)$ and are never retracted. This does not extend
+to $\overline{\Phi}_c$, nor to a solution of $B$ that joins claimed solutions with other
+triples. Section~\ref{sec:monotonicity} shows that such solutions can be retracted. The
+base plan still evaluates $B'$ for $\overline{\Phi}_c$, 
+so delegation saves work when the base plan can avoid producing solutions that (c) supplies.
+Section~\ref{sec:shapes} shows when
+this is possible under namespace claims.
 
 
 % \todo{Lemma on how theorem 1 holds if we filter any sources in scope 

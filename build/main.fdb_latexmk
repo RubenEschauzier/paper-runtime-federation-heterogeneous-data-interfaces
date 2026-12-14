@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex build/main"] 1797246356.58168 "build/main.aux" "build/main.bbl" "build/main" 1797246357.97715 0
+["bibtex build/main"] 1797263509.9764 "build/main.aux" "build/main.bbl" "build/main" 1797263511.414 0
   "./ACM-Reference-Format.bst" 1786901164 94292 6c9c536013d461258ea4a4813fe90aa8 ""
-  "./references/references.bib" 1796898903.60861 17584 2dd3064e644ce3726f9c6418ab042ff3 ""
-  "build/main.aux" 1797246357.65892 22191 7a4dceb40bdbbf0c770b8dda3ec88b40 "pdflatex"
+  "./references/references.bib" 1797256580.30915 18075 df3e3d2ca8658e56d21b2321520b039c ""
+  "build/main.aux" 1797263511.09634 22097 b89c806c9afdf94f3f7bd24863c9a490 "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1797246356.67419 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797246357.9774 0
+["pdflatex"] 1797263510.07684 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797263511.41421 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1797246355.07708 9948 28722ec559a59453c9d2d34d8ba89497 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
@@ -249,9 +249,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1796818683.33101 121874 ab3e7308484eb2be849a0198603b06c5 ""
-  "build/main.aux" 1797246357.65892 22191 7a4dceb40bdbbf0c770b8dda3ec88b40 "pdflatex"
-  "build/main.bbl" 1797246356.66884 20765 841e0409077ba175430f23a7eb724ecd "bibtex build/main"
-  "build/main.out" 1797246357.65992 4333 78ef9e724b175e3a509d327dceb1a30f "pdflatex"
+  "build/main.aux" 1797263511.09634 22097 b89c806c9afdf94f3f7bd24863c9a490 "pdflatex"
+  "build/main.bbl" 1797263510.0709 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
+  "build/main.out" 1797263511.09834 4136 29610175da16174ef1e0ae7e9e727f67 "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/parallel-routing.pdf" 1791964957.96206 12730 369fd02e22eec86e2070c55f16235cbc ""
   "figures/results/fedshop-full/class-ratios-composite-sources-fedshop-full.pdf" 1796829718.93427 13671 635f3393f8c186dc7954e9b34cabf4ce ""
@@ -278,12 +278,12 @@
   "sections/introduction/introduction.tex" 1797242432.31227 11206 ce6901dd1260c50125610fa47fec88e9 ""
   "sections/methodology//bound_composite_queries.tex" 1796916429.49756 4081 6f79b32a3e255aa3cf5f00dfdcfae949 ""
   "sections/methodology/adaptive_planning.tex" 1796983905.50894 7728 f54adb6b8505eef3f48acf058ab6aa34 ""
-  "sections/methodology/claims.tex" 1797244193.70925 10747 d8385f557e20c47ac3cbd159561058e7 ""
+  "sections/methodology/claims.tex" 1797254392.9604 10747 d8385f557e20c47ac3cbd159561058e7 ""
   "sections/methodology/discovery_settings.tex" 1797242825.34956 11578 0749a7e7326e5c9b952d161f5671f656 ""
-  "sections/methodology/monotonicity.tex" 1797242385.16948 10631 cee7ef40be7e47c7576a5d08f40254e0 ""
-  "sections/methodology/namespace_claims.tex" 1796983917.01213 8051 2d7086304deec23525872e518efee040 ""
+  "sections/methodology/monotonicity.tex" 1797263508.49799 11210 24c1aaf2bc9fa76dc327a2c135c719d0 ""
+  "sections/methodology/namespace_claims.tex" 1797263391.66458 6077 4c5756e1585c3f2b1c2905f54338ae27 ""
   "sections/methodology/preliminaries.tex" 1796909713.67696 3264 af03ee4a7d572a673fe036be519c2087 ""
-  "sections/methodology/query_delegation.tex" 1797242382.63249 5666 98ed80127cfb6f460f8b11eb7ff7acf5 ""
+  "sections/methodology/query_delegation.tex" 1797255321.61774 5193 d0a22c3b7df5799d82779ca840e79669 ""
   "sections/related_work/related_work.tex" 1796909713.67716 2224 9ea2cfa5a42d56774fa53ddb91e01f8a ""
   (generated)
   "build/main.aux"

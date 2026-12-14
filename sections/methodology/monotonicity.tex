@@ -2,9 +2,11 @@
 
 \subsection{Monotonicity}
 \label{sec:monotonicity}
-
-In classical discovery-based querying, a result is sound the moment it is produced: as
-$\Dd(T)$ grows, so does $G_{\Dd(T)}$, and BGP evaluation is monotone. Claims break this,
+\todo{Read this section and rewrite / understand stuff whenever needed}
+In classical (discovery-based) querying, a result is sound the moment it is produced, as
+$\Dd(T)$ grows, so does $G_{\Dd(T)}$, and conjunctive graph query evaluation is 
+monotone~\cite{chandra1977optimal,abiteboul1995foundations}. 
+Claims break this,
 as discovering a composite can disregard triples that were already used. 
 We define this for the answer over the sources accessed by time $T$.
 
@@ -186,7 +188,7 @@ that admits delegation only for some fixed $B'$ can keep solutions that mix a cl
 triple held elsewhere with unclaimed ones, as $\overline{\Phi}_c$ passes them to the
 rest of the plan.
 
-Writing $H_c$ for the triples $c$ claims, Assumption~\ref{as:disjoint} gives
+With $H_c$ as in Definition~\ref{def:claim-delegation}, Assumption~\ref{as:disjoint} gives
 $G^{\alpha}_{\Dd} = G_{\Dd} \setminus \bigcup_{c} (H_c \setminus \dataf(c))$. Read as a
 denial constraint violated by single triples, a claimed triple held outside its claimant
 admits exactly one maximal subset repair~\todo{cite Arenas, Bertossi, Chomicki, PODS
@@ -194,11 +196,17 @@ admits exactly one maximal subset repair~\todo{cite Arenas, Bertossi, Chomicki, 
 
 \begin{remark}[Withholding]
 \label{rem:withholding}
+\todo{This needs improving. one because disjointsness 
+guarantees uniqueness not discoverability. Composite might live anywhere in the URI so maybe more
+lookups.}
 An engine can keep its \emph{output} monotone by reporting a solution of $\Omega(T)$
 only once it is stable. Solutions over covered triples are stable by
 Lemma~\ref{lem:covered-stable}, but whether a triple is covered depends on claimants that
 may lie behind the frontier. In general this is settled only when $F(T) = \emptyset$,
-unless admissibility identifies the possible claimant of a
-triple, as namespace claims do (Section~\ref{sec:namespace-claims}). Without that, a
-monotone engine gives up incremental results for data that might be claimed.
+and a monotone engine gives up incremental results for data that might be claimed.
+Namespace claims (Section~\ref{sec:namespace-claims}) avoid this, as the possible
+claimant of a triple is the composite, if any, whose namespace contains its subject. An
+engine can then settle claim status with one lookup per foreign namespace instead of
+waiting for the frontier to empty, much like authoritative
+lookups~\cite{harth2012completeness}. We leave such a mechanism to future work.
 \end{remark}
