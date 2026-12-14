@@ -45,11 +45,9 @@ is a statement by $d$ with subject in namespace $c$.
 This is exactly the kind of
 triple the adversary of Theorem~\ref{th:undetermined} places behind
 the discovery frontier, and exactly what Theorem~\ref{th:claim-delegation} needs disregarded.
-Theorem~\ref{th:necessity} below shows that every semantics permitting delegation behaves
-this way. Non-monotonicity is thus the price of delegation under incomplete discovery
-rather than an artefact of our definitions.~\todo{Draft: forward reference to the
-necessity result. Proposition~\ref{prop:non-monotone} is now an instance of
-Theorem~\ref{th:necessity}, consider dropping it.}
+Theorem~\ref{th:necessity} below shows why this loss of monotonicity is unavoidable
+if claim delegation must preserve the standard answer whenever no accessed source
+claims any triple.
 Subject authority shows the same effect, as the extra lookups that check whether a triple
 is authoritative can invalidate results but never contribute new
 ones~\cite{harth2012completeness}.
@@ -78,18 +76,14 @@ $c$. Hence $\mu(B) \subseteq G^{T'}$, and $\mu \in \Omega(T')$ by
 $\Dd(T')$ gives $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$.
 \end{proof}
 
-Which triples are covered depends on admissibility. For namespace claims it follows from
-where a triple is stored, which Section~\ref{sec:namespace-claims} uses to resolve claim
-status in practice.
-
 \todo{Draft: necessity and minimality results. Check the proofs, shorten, and consider
 moving the proofs to the appendix.}
 \subsubsection{Necessity and Minimality}
 \label{sec:necessity}
 
-We now show that no semantics permitting delegation avoids retraction, and that claims
-disregard no more than delegation requires. We compare semantics that, like
-Definition~\ref{def:answer-at-T}, answer a query over the sources accessed so far.
+We compare semantics that, like Definition~\ref{def:answer-at-T}, answer a query over
+the sources accessed so far. We show that no conservative, delegation-sound prefix
+semantics is always monotone and characterize which answers claim semantics preserves.
 
 \begin{definition}[Prefix semantics]
 \label{def:prefix-semantics}
@@ -123,7 +117,7 @@ $\Dd(T) = A$ answers $\Omega(T)$ at $T$. It is subtractive, conservative and
 compositional, and under Assumption~\ref{as:disjoint} it is delegation-sound by
 Theorem~\ref{th:claim-delegation} applied to $A$.
 
-\begin{theorem}[Delegation forces non-monotonicity]
+\begin{theorem}[Conservativity and claim delegation forces non-monotonicity]
 \label{th:necessity}
 No conservative and delegation-sound prefix semantics is monotone in every discovery
 setting.
@@ -196,17 +190,11 @@ admits exactly one maximal subset repair~\todo{cite Arenas, Bertossi, Chomicki, 
 
 \begin{remark}[Withholding]
 \label{rem:withholding}
-\todo{This needs improving. one because disjointsness 
-guarantees uniqueness not discoverability. Composite might live anywhere in the URI so maybe more
-lookups.}
 An engine can keep its \emph{output} monotone by reporting a solution of $\Omega(T)$
 only once it is stable. Solutions over covered triples are stable by
 Lemma~\ref{lem:covered-stable}, but whether a triple is covered depends on claimants that
 may lie behind the frontier. In general this is settled only when $F(T) = \emptyset$,
 and a monotone engine gives up incremental results for data that might be claimed.
-Namespace claims (Section~\ref{sec:namespace-claims}) avoid this, as the possible
-claimant of a triple is the composite, if any, whose namespace contains its subject. An
-engine can then settle claim status with one lookup per foreign namespace instead of
-waiting for the frontier to empty, much like authoritative
-lookups~\cite{harth2012completeness}. We leave such a mechanism to future work.
+Section~\ref{sec:namespace-claims} gives conditions under which the engine can
+establish coverage earlier for namespace claims.
 \end{remark}

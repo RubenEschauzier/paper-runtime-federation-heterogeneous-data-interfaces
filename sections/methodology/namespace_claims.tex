@@ -40,6 +40,17 @@ Disjoint aggregation alone does not suffice, as a composite on
 \url{http://example.org/} and one on \url{http://example.org/a/} may aggregate disjoint
 documents and still both claim a triple about \url{http://example.org/a/x}.
 
+For early result delivery, suppose each composite aggregates every base document in
+its namespace, never itself. We call a triple in a base document \emph{local} if
+every composite whose namespace includes the triple's subject also includes the
+document's IRI in its namespace. Any composite that claims the triple therefore
+aggregates the document and holds the triple. Local triples are thus covered, so
+solutions built entirely from them are stable (Lemma~\ref{lem:covered-stable}).
+For other triples, if $\disc_B$ lets the engine resolve a subject IRI to its claimant
+or establish that none exists, the engine can check coverage by identying and 
+asking the possible claimant if holds the triple, 
+much like authoritative lookups~\cite{harth2012completeness}.
+
 \subsection{Star- and chain-shaped sub-queries}
 % \todo{Finish and improve this section}
 \label{sec:shapes}
@@ -51,7 +62,8 @@ partial solution $\nu$ bind every constant to itself.
 
 \begin{proposition}[Claim test]
 \label{prop:claim-test}
-Let claims be subject-determined, $\mu \in \ev{B'}{G}$ and $\nu \subseteq \mu$.
+Let claims be subject-determined and $B'$ a non-empty BGP. Let
+$\mu \in \ev{B'}{G}$ and $\nu \subseteq \mu$.
 (i) If $\nu(s) \notin K_c$ for some $s \in \mathrm{subj}(B')$ that $\nu$ binds, then
 $\mu \notin \Phi_c(\ev{B'}{G})$.
 (ii) If $\nu$ binds all of $\mathrm{subj}(B')$, then $\mu \in \Phi_c(\ev{B'}{G})$
@@ -80,62 +92,8 @@ no triple of $H_c$ for $B'$. In a chain $\{(?s,p,?x),(?x,q,?y)\}$, the first
 pattern binds both subjects, so its matches are filtered before the join. The
 chain still needs claimed triples, as a binding with $\mu(?s) \notin K_c$ may join
 a triple about $\mu(?x) \in K_c$, which only $c$ supplies
-(Lemma~\ref{lem:exclusive}). A chain of $n$ patterns binds $\mathrm{subj}(B')$ only after
-$n-2$ joins, so little is pruned. Stars and chains of two patterns are therefore
+(Lemma~\ref{lem:exclusive}). For a simple chain of $n \geq 2$ patterns with distinct,
+initially unbound subject variables, forward evaluation binds the last subject
+after $n-2$ joins, leaving only the final join to prune by (ii).
+Stars and chains of two patterns are therefore
 the shapes our planner delegates first (Section~\ref{sec:planning}).
-
-
-% The plan of Definition~\ref{def:claim-delegation} partitions the solutions of $B'$
-% between $c$ and the base plan. When no solution combines triples that $c$ claims with triples it does not
-% claim, we can instead partition the data before evaluating $B'$.
-
-% \begin{definition}[Claim-uniform sub-query]
-% \label{def:uniform}
-% Let $G = G^{\alpha}_{\Dd}$. A BGP $B'$ is \emph{claim-uniform} for a composite $c$ if
-% every $\mu \in \ev{B'}{G}$ has $c$ claim either every triple of $\mu(B')$ or none of
-% them.
-% \end{definition}
-
-% For a non-empty, claim-uniform $B'$, the solutions kept by $\overline{\Phi}_c$ use
-% no triple that $c$ claims. We thus have
-% \[
-%   R^{*} \;=\; \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)
-%   \;\uplus\; \ev{B'}{G \setminus H_c}.
-% \]
-% The base plan can therefore omit the triples in $H_c$ altogether for $B'$, rather
-% than discard the solutions that $c$ supplies after producing them locally.
-
-% Subject-determined claims make the claim status of a matched triple a function of the
-% binding of its subject. For a star whose patterns share the subject variable $?s$, all
-% triples matched by a solution $\mu$ have subject $\mu(?s)$, so either $c$ claims all of
-% them or none. The star is therefore claim-uniform for every composite, whatever the data,
-% and $\Phi_c$ keeps exactly the solutions with $\mu(?s) \in K_c$. For claims determined by another position $k$, the same holds for stars that share a variable at position $k$. Under subject
-% authority~\cite{harth2012completeness} such a star is not completely answerable, as no
-% pattern binds $?s$ to an IRI that identifies the authoritative document. A composite that
-% aggregates its namespace removes this obstacle for the subjects it claims. In a chain
-% $\{(?s,p,?x), (?x,q,?y)\}$, however, $\mu(?s)$ may lie in $K_c$ while $\mu(?x)$
-% does not. The base plan then needs the first triple even though $c$ claims it.
-
-% \todo{Formalise when the base plan recognises results that $c$ already supplies, under
-% subject-determined claims. Considerations.
-% (1) A solution $\mu$ is fully claimed by $c$ iff every subject of $\mu(B')$ lies in $K_c$.
-% Its claim status is thus decided by any sub-pattern $P \subseteq B'$ whose variables
-% include all subject variables of $B'$ (anchor variables). Constant subjects are known
-% upfront.
-% (2) Asymmetry. ``Not fully claimed'' is decided as soon as one bound subject lies outside
-% $K_c$, so such partial results are kept without further checks. ``Fully claimed'' needs
-% all subject variables bound.
-% (3) Star. One subject variable, so decided at the first pattern. Claim-uniform, so the base
-% plan never needs the claimed triples of $B'$ and fetches nothing from the namespace of $c$
-% for $B'$. This needs unclaimed triples held by $c$ to be found through the sources it
-% aggregates (formerly Assumption ``reachable aggregation'', $\Dd_c \subseteq \Dd$).
-% (4) Chain of size 2. The first pattern binds both subject variables, so also decided at the
-% first pattern. Not claim-uniform ($?s$ in $K_c$, $?x$ outside), so the claimed triples are
-% still needed. Saves join work, not fetches.
-% (5) Chain of size $n$. Decided only after the first $n-1$ patterns ($n-2$ joins along the
-% chain), so little can be pruned. Stars and size-2 chains are therefore the attractive
-% candidates (star-first heuristic, Section~\ref{sec:planning}).
-% (6) Where the base plan gets claimed triples from. They are admitted only from $c$
-% (Lemma~\ref{lem:exclusive}).
-% (7) Tie $\overline{\Phi}_c$ to routing, as the filter on the base copy that declines $c$
-% (Section~\ref{sec:routing}).}

@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex build/main"] 1797283521.52255 "build/main.aux" "build/main.bbl" "build/main" 1797283719.28132 0
+["bibtex build/main"] 1797284821.72289 "build/main.aux" "build/main.bbl" "build/main" 1797284823.15213 0
   "./ACM-Reference-Format.bst" 1786901164 94292 6c9c536013d461258ea4a4813fe90aa8 ""
   "./references/references.bib" 1797256580.30915 18075 df3e3d2ca8658e56d21b2321520b039c ""
-  "build/main.aux" 1797283718.98105 22052 8173f5ffcc6cb7eeb80aa5fb158b3270 "pdflatex"
+  "build/main.aux" 1797284822.83208 22077 b68c8c5173f4b18757942f70555c8920 "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1797283717.98013 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797283719.2815 0
+["pdflatex"] 1797284821.82559 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797284823.15231 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1797246355.07708 9948 28722ec559a59453c9d2d34d8ba89497 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
@@ -249,9 +249,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1796818683.33101 121874 ab3e7308484eb2be849a0198603b06c5 ""
-  "build/main.aux" 1797283718.98105 22052 8173f5ffcc6cb7eeb80aa5fb158b3270 "pdflatex"
-  "build/main.bbl" 1797283521.65248 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
-  "build/main.out" 1797283718.98177 4136 29610175da16174ef1e0ae7e9e727f67 "pdflatex"
+  "build/main.aux" 1797284822.83208 22077 b68c8c5173f4b18757942f70555c8920 "pdflatex"
+  "build/main.bbl" 1797284821.81959 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
+  "build/main.out" 1797284822.83308 4136 29610175da16174ef1e0ae7e9e727f67 "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/parallel-routing.pdf" 1791964957.96206 12730 369fd02e22eec86e2070c55f16235cbc ""
   "figures/results/fedshop-full/class-ratios-composite-sources-fedshop-full.pdf" 1796829718.93427 13671 635f3393f8c186dc7954e9b34cabf4ce ""
@@ -275,13 +275,13 @@
   "reviewing.tex" 1789552718.0583 980 d51272bd43b3bc8006ca62ad1404a4e2 ""
   "sections/conclusion/conclusion.tex" 1796916419.68728 0 d41d8cd98f00b204e9800998ecf8427e ""
   "sections/evaluation/evaluation.tex" 1797242436.39725 14453 db6de9e478c62eb0146b04b8bc682573 ""
-  "sections/introduction/introduction.tex" 1797242432.31227 11206 ce6901dd1260c50125610fa47fec88e9 ""
+  "sections/introduction/introduction.tex" 1797284126.15517 11110 e0e3eaf245df830ac8f3a3b5427bcb02 ""
   "sections/methodology//bound_composite_queries.tex" 1796916429.49756 4081 6f79b32a3e255aa3cf5f00dfdcfae949 ""
   "sections/methodology/adaptive_planning.tex" 1796983905.50894 7728 f54adb6b8505eef3f48acf058ab6aa34 ""
   "sections/methodology/claims.tex" 1797254392.9604 10747 d8385f557e20c47ac3cbd159561058e7 ""
   "sections/methodology/discovery_settings.tex" 1797242825.34956 11578 0749a7e7326e5c9b952d161f5671f656 ""
-  "sections/methodology/monotonicity.tex" 1797263508.49799 11210 24c1aaf2bc9fa76dc327a2c135c719d0 ""
-  "sections/methodology/namespace_claims.tex" 1797283520.00062 8463 5f6a61ee68c54f88c92897edf0436f50 ""
+  "sections/methodology/monotonicity.tex" 1797284361.92656 10417 3e5e66d02d6ad0a7539e96bef5f7051e ""
+  "sections/methodology/namespace_claims.tex" 1797284820.14611 5748 9a66007e19edfa30dc290d9aa9f0bd31 ""
   "sections/methodology/preliminaries.tex" 1796909713.67696 3264 af03ee4a7d572a673fe036be519c2087 ""
   "sections/methodology/query_delegation.tex" 1797283717.79346 5193 986b3c80a90585975aaed944f4bcad0c ""
   "sections/related_work/related_work.tex" 1796909713.67716 2224 9ea2cfa5a42d56774fa53ddb91e01f8a ""

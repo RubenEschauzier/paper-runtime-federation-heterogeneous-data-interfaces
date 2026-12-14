@@ -104,20 +104,18 @@ federation whose sources can be addressed. Under claim semantics, delegating any
 sub-query covered by a claim to the claimant is correct. The engine can establish this
 as soon as it learns the claim, without downloading the claimant's data
 (Theorem~\ref{th:claim-delegation}).
-The price is
-monotonicity: discovering a claim can invalidate a result already produced. \todo{Do we?}
-We show this is inherent to delegation under incomplete discovery, and in our 
-practical applications can be resolved without much effort.
+The price is monotonicity: discovering a claim can invalidate a result already produced.
+We show that this is unavoidable if claim delegation must preserve the standard answer
+whenever no source has yet made a claim.
 
 
 As a practical instantiation of our framework, we define admissibility via subject
 namespaces. When the federation setting admits namespace claims, a composite may claim
 triples whose subjects lie in its namespace, allowing sub-queries over that region to be
-delegated as soon as the composite is discovered. Solutions built from local triples,
-whose subjects share the source's namespace rather than pointing into another, remain
-stable as soon as they are produced. Triples about resources in another namespace
-account for potential non-monotonicity, though those namespaces can quickly be looked up
-to find their composite sources and claims.
+delegated as soon as the claim is known. If composites aggregate all documents in
+their namespaces, solutions built from local triples remain stable as soon as they
+are produced. For statements about resources in other namespaces, an engine may
+need to look up the claimant and check whether it holds the statement.
 
 
 Because composite sources are discovered during query execution, their sub-query results
