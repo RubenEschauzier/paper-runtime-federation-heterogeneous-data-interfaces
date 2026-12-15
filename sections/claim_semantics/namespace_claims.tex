@@ -88,10 +88,10 @@ checks.
 How early (ii) applies depends on the shape of $B'$.
 In a star on $?s$, the first pattern binds $?s$, and by (iii) the base plan needs
 no triple of $H_c$ for $B'$. In a chain $\{(?s,p,?x),(?x,q,?y)\}$, the first
-pattern binds both subjects, so its matches are filtered before the join. The
-chain still needs claimed triples, as a binding with $\mu(?s) \notin K_c$ may join
-a triple about $\mu(?x) \in K_c$, which only $c$ supplies
-(Lemma~\ref{lem:exclusive}). For a simple chain of $n \geq 2$ patterns with distinct,
+pattern binds both subjects, so its matches with $\mu(?s), \mu(?x) \in K_c$ are
+filtered before the join. The second pattern binds only $?x$, so its matches with
+$\mu(?x) \in K_c$ must be kept. They may join a binding with $\mu(?s) \notin K_c$,
+and only $c$ supplies them (Lemma~\ref{lem:exclusive}). For a simple chain of $n \geq 2$ patterns with distinct,
 initially unbound subject variables, forward evaluation binds the last subject
 after $n-2$ joins, leaving only the final join to prune by (ii).
 Stars and chains of two patterns are therefore

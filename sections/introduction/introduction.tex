@@ -145,12 +145,12 @@ the adaptive routing machinery.
     should be bound to values already known (Section~\ref{sec:planning}).
   \item We implement our approach in the open-source engine Comunica~\cite{taelman2018comunica}
     and evaluate it on FedShop~\cite{dang2023fedshop}, turned into a runtime-federation
-    benchmark. Our approach delivers the first 10\% of the answer up to 6.7$\times$ sooner
-    (1.34$\times$ on average) than per-pattern delegation, and the complete answer
-    up to 11.5$\times$ sooner (1.96$\times$ on
+    benchmark. Our approach delivers the first 10\% of the answer up to 17.5$\times$ sooner
+    (1.59$\times$ on average) than per-pattern delegation, and the complete answer
+    up to 16.6$\times$ sooner (at least 2.81$\times$ on
     average) than an engine that uses no endpoints. When no source exposes an endpoint,
     results arrive as fast as without our approach, so providers can adopt it
-    incrementally.~\todo{Update to the final FedShop runs; see the endpoint-coverage note in
+    incrementally.~\todo{Endpoint-coverage claim still from the old run; see the endpoint-coverage note in
     the evaluation.}
 \end{itemize}
 

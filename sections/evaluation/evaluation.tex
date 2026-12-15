@@ -16,7 +16,9 @@ FedShop-discovery the default join does not complete 57 of 78 instances within t
 
 
 Every query instance runs once as warm-up and then 6 times, with a timeout of 180\,s. In addition,
-each HTTP request has a random delay between 70-90 ms.
+each HTTP request has a random delay between 70-90 ms. We do not include any caching,
+as to avoid confounding cache performance (hit rate, evictions, etc) with the performance attributes
+of our method.
 
 The benchmark data respects the claims, so claim semantics gives the standard answer
 and for every query instance that completes within the timeout, all configurations return the same answer. 
@@ -62,24 +64,19 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
   \end{subfigure}
 
   \vspace{0.5em}
-  \begin{subfigure}[t]{0.48\textwidth}
+  \begin{subfigure}[t]{\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/results/solidbench/class-ratios-composite-sources-solidbench.pdf}
-    \caption{SolidBench: speedup per query instance.}
-    \label{fig:solidbench-classes}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.48\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/fedshop-full/class-ratios-composite-sources-fedshop-full.pdf}
-    \caption{FedShop-discovery: speedup per query instance.}
-    \label{fig:fedshop-classes}
+    \includegraphics[width=\linewidth]{figures/results/structure-time.pdf}
+    \caption{Speedup over pattern-only by query time, on SolidBench and FedShop-discovery.}
+    \label{fig:time-classes}
   \end{subfigure}
   \caption{Answer delivery on SolidBench and FedShop-discovery. (a, b)~Fraction of the answer delivered
   over time, relative to the total time of pattern-only (geometric mean over query instances). Arrows mark
   the speedup of composite sources over pattern-only at 10\%, 50\% and 100\% of the answer. Shaded
-  bands are the noise between repetitions. (c, d)~Speedup of composite sources over pattern-only in result
-  arrival rate per query instance (log scale), grouped into instances that are slower, within $\pm$10\%,
-  or faster. Hollow markers are bound instances, whose answer never completed.}
+  bands are the noise between repetitions. (c)~Answer arrival rate of composite sources per query instance,
+  relative to pattern-only as the baseline (log scale), grouped by the time pattern-only takes to the complete
+  answer. Instances are slower, within $\pm$10\%, or faster than pattern-only. Bars mark the geometric
+  mean per group, with its value and the number of instances on the right.}
   \label{fig:full-results}
 \end{figure*}
 
@@ -155,31 +152,34 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
 Figures~\ref{fig:solidbench-headline} and~\ref{fig:fedshop-headline} compare the workloads: per instance,
 we express when the answer arrives as a fraction of the total time of pattern-only, and take the geometric
 mean over instances. Answers that never arrive count at the timeout, which makes the speedups lower bounds.
-On both benchmarks composite sources delivers the answer sooner than pattern-only, but the average gain is
-modest. On SolidBench it is 1.08$\times$ to the first 10\%, 1.09$\times$ to
-half and 1.14$\times$ to the whole answer (Figure~\ref{fig:solidbench-headline}); on FedShop 1.34$\times$,
-1.34$\times$ and 1.21$\times$ (Figure~\ref{fig:fedshop-headline}).
+On both benchmarks composite sources delivers the answer sooner than pattern-only, modestly on SolidBench
+and clearly on FedShop. On SolidBench it is 1.08$\times$ to the first 10\%, 1.09$\times$ to
+half and 1.14$\times$ to the whole answer (Figure~\ref{fig:solidbench-headline}); on FedShop 1.59$\times$,
+1.74$\times$ and 1.68$\times$ (Figure~\ref{fig:fedshop-headline}).
 Against traversal-only the gain is larger: 1.48$\times$ to the first 10\% and at least 1.95$\times$ to the whole
-answer on SolidBench, and 1.52$\times$ and at least 2.02$\times$ on FedShop. 
+answer on SolidBench, and 1.80$\times$ and at least 2.81$\times$ on FedShop. 
 On SolidBench pattern-only is itself faster than traversal-only, as every data store has an endpoint.
 \todo{Mention drastically reduced number of request as reason for speedup}
 
-Figures~\ref{fig:solidbench-classes} and~\ref{fig:fedshop-classes} show where the modest averages come from.
-Most instances do not benefit ($< 10 \%$ difference) from composite sources: 48 of 62 on SolidBench and 42 of 78 on FedShop. The
-instances that do benefit gain a lot: 13 on SolidBench gain up to 7.5$\times$ in result arrival rate, and 31 on
-FedShop up to about 4$\times$. Only 1 instance on SolidBench and 5 on FedShop get slower.
+Figure~\ref{fig:time-classes} groups the instances by the time
+pattern-only takes to the complete answer. The gain comes from the queries that take longer.
+Below 1\,s composite sources brings no benefit on average (1.04$\times$ on SolidBench, 0.90$\times$ on FedShop),
+as the queried data is so small that delegation does not pay off.
+On FedShop, 44 of the 48 instances that take pattern-only 10\,s or more gain more than 10\%, and none gets slower.
+Of the 10 slower instances on FedShop, 7 take less than a second and the other three belong to one template (q13).
+On SolidBench 51 of 62 instances take less than a second, so the average gain stays small,
+but the instances that take longer gain up to 7.5$\times$ and only one gets slower.
 \todo{Say which query shapes benefit (structure analysis), so the reader knows when to expect a gain. 
 this is important to show we can predict the type of query that we benefit from}
-
-Figure~\ref{fig:load} shows the cost on the server side. On FedShop, composite sources puts a slightly
-higher average load on the servers than pattern-only (1.12$\times$), and traversal-only a lower one (0.90$\times$),
-but traversal-only spends the most server CPU time in total (3.0$\times$ that of pattern-only, against 1.13$\times$ for
+Figure~\ref{fig:load} shows the cost on the server side. On FedShop, composite sources puts a higher
+average load on the servers than pattern-only (1.28$\times$), as the same work is done in less time, and
+traversal-only a lower one (0.90$\times$).
+Traversal-only spends the most server CPU time in total (3.0$\times$ that of pattern-only, against 1.04$\times$ for
 composite sources), as its queries run much longer. SolidBench shows the same: composite sources uses
 1.16$\times$ the server CPU time of pattern-only, traversal-only 1.94$\times$.
 Thus, on both benchmarks the queries that benefit from composite sources gain a lot, at a small server-side
 cost compared to pattern-only.
 
-\todo{Evaluate if caching changes this}
 \todo{Add FedX baseline and mention that the existing state-of-the-art discovery-based engine implementation 
 (without adaptive) is MUCH slower and not considered }
 
@@ -193,21 +193,25 @@ Figure~\ref{fig:full-results}.
 
 \paragraph{Store size}
 We scale the data per store from 0.5$\times$ to 4$\times$ (1.0M to 7.4M triples), keeping about 1,480 stores.
-The gain of composite sources grows with the size of the stores (Figure~\ref{fig:scaling-size}): from 1.19$\times$
-to 1.62$\times$ to the first 10\%, and from 1.13$\times$ to 1.25$\times$ to the whole answer.
+The gain of composite sources grows with the size of the stores (Figure~\ref{fig:scaling-size}): from 1.30$\times$
+to 2.27$\times$ to the first 10\%, and from 1.24$\times$ to at least 2.89$\times$ to the whole answer.
+At 4$\times$ pattern-only does not complete 3 of 80 instances. Over the 77 instances both complete the gain to the
+whole answer is still 2.67$\times$.
 \todo{Explain why (e.g., more matches per triple pattern for pattern-only to transfer and join); check before claiming.}
 
 \paragraph{Store count}
 We scale the number of stores from 0.5$\times$ to 4$\times$ (990 to 4,240 stores), keeping the data per store.
-Up to 2$\times$ the gain is constant at about 1.16$\times$ to the whole answer (Figure~\ref{fig:scaling-count}).
-At 4$\times$ pattern-only times out on 23 of 80 instances and composite sources on none, so the gain is at least
-2.28$\times$ to the whole answer and 1.95$\times$ to the first 10\%.
+The gain to the whole answer stays between 1.46$\times$ and 1.65$\times$ (Figure~\ref{fig:scaling-count}).
+It dips at 4$\times$ (1.28$\times$ to the first 10\%) because of one template (q13), whose answer spreads over more
+stores as their number grows. Without q13 the gain to the whole answer is 1.66$\times$ at 2$\times$ and 1.65$\times$ at 4$\times$.
 
 \paragraph{Endpoint coverage}
+\todo{Endpoint-coverage panels and numbers are still the old composite sources run (without the claim filter).
+Update once that rerun is done; at 100\% it should match the full benchmark (1.68$\times$).}
 We vary the fraction of discovered publishers that expose an endpoint from 0\% to 100\% on the same data. Traversal-only
 never queries a publisher's endpoint, so we run it once, at 0\%.
 Against pattern-only (Figure~\ref{fig:scaling-endpoints-pattern}), the gain to the whole answer appears from
-75\% (1.09$\times$) and reaches 1.21$\times$ at 100\%, the same as on the full benchmark; the first 10\% already
+75\% (1.09$\times$) and reaches 1.21$\times$ at 100\%; the first 10\% already
 arrives sooner from 25\%. Against traversal-only (Figure~\ref{fig:scaling-endpoints-traversal}), the gain grows
 steadily, from 1.09$\times$ at 25\% to 1.94$\times$ at 100\% to the whole answer.
 Without any endpoints composite sources degrades gracefully to traversal-only performance: it delivers the whole

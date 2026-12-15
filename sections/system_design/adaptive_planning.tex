@@ -1,0 +1,352 @@
+\subsection{Adaptive Query Planning with Composite Sources}
+\label{sec:planning}
+Composite sources are discovered while
+the query runs, so the engine must integrate a composite's answers into a plan that is
+already executing and already holds intermediate state.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.37\columnwidth}
+    \centering
+    \includegraphics{figures/static-plan.pdf}
+    \caption{Static plan: $t_1$ and $t_2$ lie in different subtrees, so $c$ cannot be
+      added to the plan.}
+    \label{fig:static-plan}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.6\columnwidth}
+    \centering
+    \includegraphics{figures/eddy-join-state.pdf}
+    \caption{Eddy: routing history split $t_3$ into $t_3'$ and $t_3''$ across the joins,
+      so the $t_1 t_2$ tuples of $c$ probe only $t_3'$.}
+    \label{fig:eddy-join-state}
+  \end{subfigure}
+
+  \vspace{6pt}
+  \begin{subfigure}[b]{0.62\columnwidth}
+    \centering
+    \includegraphics{figures/stem-eddy.pdf}
+    \caption{Eddy over SteMs: each pattern has a single SteM. The $t_1 t_2$ tuples of $c$
+      get a SteM of their own, attached to the SteMs of $t_1$ and $t_2$ without adding a
+      router operator.}
+    \label{fig:stem-eddy}
+  \end{subfigure}
+  \caption{Integrating a composite source $c$, discovered at time $T$ and answering
+    $t_1 \bowtie t_2$, into a running plan for $t_1 \bowtie t_2 \bowtie t_3$. Dashed
+    elements appear at $T$.}
+  \label{fig:integration}
+\end{figure}
+
+A static plan fixes its join tree before execution.
+A composite answering $t_1 \bowtie t_2$ cannot be used when $t_1$ and $t_2$ lie in different subtrees,
+because no operator consumes their joined result (Figure~\ref{fig:static-plan}).
+An engine could run several plans in parallel~\cite{tzoumas2010sharing,wei2024rome,justen2024polar}
+to cover potential composites,
+but it must choose the plan set upfront, while composites appear at runtime.
+Inflexible (conjunctive) graph query interfaces with overlapping sub-queries,
+such as materialized views, may therefore remain unused when the engine has
+not included a plan to accomodate the discovered sources.
+
+Eddies~\cite{avnur2000eddies} replace fixed join orders with per-tuple routing,
+but past routing choices split one pattern's state across operators~\cite{deshpande2004lifting}.
+In Figure~\ref{fig:eddy-join-state}, $t_3$ splits into $t_3'$ and $t_3''$,
+so no single operator holds all of $t_3$ for the $t_1 t_2$ tuples of $c$ to probe.
+Keeping every delegatable sub-query inside one subtree avoids this split,
+but commits the plan upfront to composites that may never appear
+and cannot keep overlapping candidates like $t_1 \bowtie t_2$ and $t_2 \bowtie t_3$ together.
+STAIRS~\cite{deshpande2004lifting} allows for migrating state between operators,
+paying a migration cost whenever a new composite conflicts with the current tree.
+
+State Modules (SteMs)~\cite{raman2003using} remove the challenges with routing history.
+A SteM stores the tuples of one input and supports \emph{build} and \emph{probe} operations,
+turning joins into two independent half-joins.
+Because each input has one SteM,
+its tuples stay reachable regardless of earlier routing choices.
+A composite found at runtime gets its own SteM (Figure~\ref{fig:stem-eddy}).
+Its $t_1 t_2$ tuples build into this SteM and probe the full SteM of $t_3$,
+while $t_3$ tuples arriving later probe the new SteM.
+A partial result $p$ is a mapping over the variables of the patterns it covers, and it
+carries a \emph{done mask} $M \subseteq B$ of these patterns which decides the routing behavior.
+The price is that intermediate results are recomputed rather than kept as state.
+
+\subsubsection{Routing}
+\label{sec:routing}
+
+A composite $c$ gives an alternative source for the patterns in its sub-query $B_c \subseteq B$.
+Instead of registering $c$ as a separate operator in the router,
+we attach the SteM of $c$ as a \emph{virtual} source to the SteM of each base pattern $t \in B_c$.
+The eddy thus routes only over base SteMs,
+and its routing table never changes when new composites appear.
+
+When a tuple with mask $M$ probes the base SteM of $t \in B_c$,
+it also probes the SteM of $c$ if
+\[
+  M \cap B_c = \emptyset .
+\]
+A match from the base SteM sets $M \gets M \cup \{t\}$,
+while a match from $c$ sets $M \gets M \cup B_c$.
+The tuples of $c$ themselves build into its SteM and route like any other tuple,
+starting with mask $B_c$.
+
+The done mask alone keeps routes separate without copying tuples.
+\begin{itemize}
+  \item Joining $c$ sets all bits in $B_c$,
+    so the tuple skips the base SteMs in $B_c$
+    and cannot probe any composite $c'$ with $B_{c'} \cap B_c \neq \emptyset$.
+  \item Joining a base SteM $t \in B_c$ makes $M \cap B_c \neq \emptyset$,
+    which blocks later probes to $c$.
+  \item Routes branch at the probe, with one match per source,
+    instead of splitting tuples into copies that must track composite choices.
+\end{itemize}
+
+Because $c$ is probed on the first visit to any pattern in $B_c$,
+the join order for $c$ is less adaptive.
+In return, each composite adds one lookup to an existing probe instead of copying tuples,
+and the routing table keeps at most $2^{|B|}$ entries regardless of how many composites exist.
+As with base SteMs, each delegated sub-query has one SteM, even when several sources answer it.
+
+% \paragraph{Enforcing Claim Semantics.}
+
+% The eddy explores both by routing a copy of the tuple along each, and the copies must stay
+% apart, so that every pattern of a result is answered by exactly one operator. Each
+% composite adds such a split, thus composites with overlapping sub-queries should stay separate,
+% while disjoint composites may occur on the same routing path.
+% Rather than materialising a plan per combination of composites, we keep a
+% single eddy and let each tuple carry the constraints of the choices made for it.
+
+% \paragraph{Exclusion masks.}
+% Each operator $o$ is labelled with the patterns it answers, $B_o = \{t\}$ for the SteM of
+% $t$ and $B_o = B_c$ for a composite, stored as a bitmask over $B$. Every tuple carries a
+% mask $M$ of the patterns it has answered and a mask $M_{c}$ to indicate if the tuple has
+% `commited' to a composite during a split.
+% This constrains the routing to all operators $B_{o}$ that satisfy
+% \[
+%     (M \cup M_c) \cap B_o = \emptyset, \forall B_{o} \notin B_{c}
+% \]
+
+% Copies share their route for as long as possible and split lazily: the copy bound for 
+% $c$ as indicated by $M_{c}$ may pass through SteMs outside $B_c$ before reaching $c$,
+% and at the split it is stamped $M \gets M \cup B_c$, while the copy that keeps the base route gives up $c$.
+
+% This single test keeps the copy away from the base SteMs that $c$ replaces and from every
+% composite $c'$ with $B_{c'} \cap B_c \neq \emptyset$, so overlapping composites are
+% mutually exclusive. A composite discovered at runtime adds one operator and its mask; no
+% existing tuple, SteM or route changes.
+% The lazy branching allows the router to fully adaptively integrate the composite resource, 
+% without requiring the composite source to be joined exactly when the split happens in routing.
+
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics{figures/parallel-routing.pdf}
+%   \caption{Parallel routing for $t_1 \bowtie t_2 \bowtie t_3$ with a composite $c$ answering
+%     $t_1 \bowtie t_2$. A $t_3$ tuple splits into a copy that probes the base SteMs and a copy
+%     bound for $c$, stamped with $B_c$, which bars it from the SteMs that $c$ replaces.}
+%   \label{fig:parallel-routing}
+% \end{figure}
+
+% \paragraph{Canonical order.}
+% Copies may still reach the same composites, e.g.\ $c_a$ then $c_b$ and $c_b$ then $c_a$.
+% To prevent this, at a split the base copy declines every composite offered there, and the
+% copy bound for $c_j$ declines those with a lower discovery index. Two copies of a split
+% thus differ on a composite only one of them joins, so each combination of disjoint
+% composites is produced exactly once.
+
+\todo{Proposition: the eddy emits every solution of $\ev{B}{G^{\alpha}_{\Dd}}$ exactly
+once.}
+
+\subsubsection{Enforcing Subject-Claim Semantics}
+\label{sec:enforcing-claims}
+A delegated $B' \subseteq B$ is answered twice. The base SteMs of $B'$ still
+receive every triple the base plan reads, and the composites of $B'$ supply
+$\Phi_c(\ev{B'}{\dataf(c)})$. By Theorem~\ref{th:claim-delegation} both produce the
+claimed solutions of $B'$, so each must be produced by exactly one of them. 
+
+Correctness requires the join execution to \emph{filter} tuples so that only one of
+the two produces each answer. The filter for $c$ takes effect when the engine
+\emph{registers} its claim, i.e.\ when it attaches the virtual SteM of $c$ to the SteMs
+of $B'$. Registration draws a timestamp $r_c$ from the counter that already timestamps
+stored tuples in SteM-based joins~\cite{raman2003using}. We write $\mathit{ts}(p)$ for
+the timestamp of a stored partial result $p$. Several composites may feed one virtual SteM. Each
+registers its own claim, and these claims are disjoint by Assumption~\ref{as:disjoint}.
+The filters below rely on two properties of the engine.
+\begin{enumerate}
+  \item[(A1)] Each base SteM stores every mapping at most once.
+  \item[(A2)] The claim of $c$ is registered before $c$ delivers any tuple. Blocks
+    delegated to one composite are pairwise disjoint or nested, and are registered at
+    the same time.
+\end{enumerate}
+
+
+\paragraph{Filtering partial results.}
+Let $B'$ be delegated to $c$, $p = p_1 \bowtie \dots \bowtie p_k$ be a partial
+result joined from stored parts $p_i$, and $r_c(p)$ the arrival timestamp of the claim
+relevant to $p$.
+The engine discards $p$ due to the claim of $c$ on $B'$ when
+\begin{enumerate}
+  \item[(F1)] $p$ binds $\mathrm{subj}(B')$ and $p(\mathrm{subj}(B')) \subseteq K_c$,
+  \item[(F2)] no single composite part of $p$ covers $B'$, and
+  \item[(F3)] some part $p_i$ of $p$ that answers a pattern of $B'$ has
+    $\mathit{ts}(p_i) > r_c(p)$.
+\end{enumerate}
+By Proposition~\ref{prop:claim-test}~(ii), (F1) holds exactly when every completion of
+$p$ is claimed by $c$.
+When the pattern of a base SteM binds all of $\mathrm{subj}(B')$, as in a star or the first
+pattern of a two-pattern chain (Section~\ref{sec:shapes}), we can filter out claimed
+tuples before they enter the \emph{build} phase.
+(F2) keeps results that take all of $B'$ from one tuple of $c$, for $B'$ or for a block
+of $c$ that contains $B'$. Parts of other composites never
+meet (F1), by Assumption~\ref{as:disjoint}.
+Finally, (F3) requires a part of $p$ for $B'$ stored after $c$ registered its claim.
+A mapping whose $B'$ parts were all stored before the claim thus stays with the base
+plan, and the tuple of $c$ for it is pruned.
+As (F1)--(F3) only become true as $p$ is extended, discarding $p$ early discards exactly
+the complete results that meet them.
+
+\paragraph{Filtering and pruning composite tuples.}
+A composite answers $B'$ with $\ev{B'}{\dataf(c)}$, which can
+hold solutions that $c$ does not claim.
+The engine keeps a tuple of $c$ for $B'$ only if it binds $\mathrm{subj}(B')$
+within $K_c$. By Proposition~\ref{prop:claim-test}~(ii), the tuples kept are
+$\Phi_c(\ev{B'}{\dataf(c)})$.
+
+Additionally, a tuple $p$ of $c$ for $B'$ is dropped when it is read if every base SteM
+$t \in B'$ already stores $p|_{\mathrm{var}(t)}$ with a timestamp below $r_c(p)$.
+These base tuples pass the filters of $c$ by (F3), so the base plan produces the solution of
+$p$ itself. 
+
+% By Proposition~\ref{prop:claim-test}~(ii), (F1) holds exactly when every completion of
+% $p$ lies in $\Phi_c$ on $B'$. By (i), a $p$ that binds a subject outside $K_c$ is never
+% discarded for $c$.
+% The conditions only become true as $p$ is extended, never false. Discarding $p$ as
+% soon as they hold therefore discards exactly the complete results that satisfy them, and
+% it saves the joins in between.
+% When the pattern of a base SteM binds all of $\mathrm{subj}(B')$, as in a star or the first
+% pattern of a two-pattern chain (Section~\ref{sec:shapes}), the test is made when a tuple
+% is stored. The tuple itself is the base part of (F2) and (F3), as it is stored after
+% $r_c$, so a tuple with its subjects in $K_c$ is dropped before it is indexed.
+% Otherwise, the eddy tests a partial result each time it leaves a SteM, as soon as it binds
+% $\mathrm{subj}(B')$.
+
+% (F2) exempts results that take $B'$ from a composite. We do not anchor a plan with
+% another anchored plan. A part supplied by a different claimant $c'$ never needs the filter
+% of $c$: its triples lie in $H_{c'}$, so by Assumption~\ref{as:disjoint} its subjects lie
+% outside $K_c$, and (F1) fails. The only composite parts that can meet (F1) are those of
+% $c$ itself, from another block delegated to $c$. A tuple of $c$ for a block containing
+% $B'$ covers $B'$ and is kept. A result that assembles $B'$ from several smaller blocks
+% of $c$, or from blocks of $c$ and base parts, duplicates the tuple of $c$ for $B'$ and is
+% discarded.
+
+% \paragraph{Filtering composite tuples.}
+% A composite answers $B'$ under the standard semantics, with $\ev{B'}{\dataf(c)}$. This can
+% hold solutions that $c$ does not claim, such as those over triples it copies from another
+% domain. The engine keeps a tuple of $c$ for $B'$ only if it binds $\mathrm{subj}(B')$
+% within $K_c$. By Proposition~\ref{prop:claim-test}~(ii), the tuples kept are
+% $\Phi_c(\ev{B'}{\dataf(c)})$.
+
+% \paragraph{Pruning composite tuples.}
+% Conversely, a tuple $p$ of $c$ for $B'$ is dropped when it is read if every base SteM
+% $t \in B'$ already stores $p|_{\mathrm{var}(t)}$ with a timestamp below $r_c(p)$.
+% These base tuples escaped the filters of $c$, so the base plan produces the solution of
+% $p$ itself. The check is complete when it is made, as a base tuple stored later has a
+% timestamp above $r_c(p)$.
+
+\paragraph{Correctness.}
+\todo{Further improve this and shorten the proof}
+A \emph{derivation} of a mapping $\mu$ of $B$ is a partition $\pi$ of $B$ into single
+patterns and delegated blocks, with one stored tuple per element of $\pi$ whose join is
+$\mu$. A derivation is \emph{discarded} if (F1)--(F3) hold for some delegated block or
+one of its tuples is pruned.
+
+\begin{lemma}[Routing]
+\label{lem:routing}
+Every derivation whose tuples are all stored and that is not discarded is emitted
+exactly once. A discarded derivation is not emitted.
+\end{lemma}
+
+\begin{proof}
+A probe matches only stored tuples older than the probing result, so a derivation can be
+emitted only along the route of its newest tuple. By (A2), a composite is attached to the
+base SteMs of its block before any of its tuples is timestamped. Every older tuple of the
+derivation is therefore reachable when the newest one is routed. Along this route, the
+routing table fixes the next SteM for each mask, and $\pi$ fixes which source at that SteM
+holds the next part, so the derivation is emitted once. The filters act on prefixes of the
+route and, as their conditions only become true under extension, discard a prefix
+exactly when they discard the derivation.
+\end{proof}
+
+\begin{theorem}[Exactly once]
+\label{th:exactly-once}
+Under Assumptions~\ref{as:skolem} and~\ref{as:disjoint}, subject-determined claims, and
+(A1) and (A2), the engine emits every mapping at most once. If all sources are discovered
+and all their answers are read, it emits every $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$.
+\end{theorem}
+
+\begin{proof}
+Fix $\mu$. Call a delegated block $B'$ of $c$ \emph{claimed} if $\mu(B') \subseteq H_c$.
+Two claimed blocks of different composites are disjoint, as a shared pattern would map to
+a triple both claim. By (A2), the claimed blocks of one composite are disjoint or nested.
+The maximal claimed blocks, the \emph{regions}, are thus pairwise disjoint. Conditions
+(F1)--(F3) for a block, and pruning for a tuple of a block, depend only on the parts of a
+derivation that answer that block. Hence the derivations of $\mu$ that are not discarded
+are exactly the combinations of a surviving choice per region with the parts outside the
+regions.
+
+\emph{Outside the regions.} A composite part covering a pattern outside the regions would
+come from an unclaimed block, which the composite filter excludes. Only base parts remain, and (A1)
+makes them unique.
+
+\emph{Within a region} $R$ of $c$, let $r = r_c(\mu)$. By (A2), $r$ precedes every tuple of
+$c$, and every block of $c$ in $R$ is registered at $r$. A derivation of $\mu|_R$ is one of
+three kinds.
+\emph{Mixed}: it assembles $R$ from several parts, at least one from $c$. That part was
+stored after $r$, and no single part covers $R$, so (F1)--(F3) hold for $R$ and it is
+discarded.
+\emph{Composite}: one tuple of $c$ for $R$.
+\emph{Base}: one base part per pattern of $R$, unique by (A1). Two cases decide between
+the last two.
+\begin{itemize}
+  \item Every base SteM $t \in R$ stores $\mu|_{\mathrm{var}(t)}$ before $r$. Then (F3)
+    fails for $R$ and for every block of $c$ inside it, so the base derivation survives.
+    The tuple of $c$ is pruned.
+  \item Otherwise, a base part of $R$ is never stored or is stored after $r$, so the base
+    derivation does not exist or is discarded by (F1)--(F3). The tuple of $c$ is not pruned.
+\end{itemize}
+At most one derivation of $\mu|_R$ survives, so at most one derivation of $\mu$ survives.
+By Lemma~\ref{lem:routing}, $\mu$ is emitted at most once.
+
+For completeness, let $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$. Composite data unfolds to base
+sources (Definition~\ref{def:composite}), so once discovery is complete every base SteM
+stores the parts of $\mu$ outside the regions, and none of them is discarded, as no block
+there is claimed. In a region $R$ of $c$, the first case yields the base derivation. In the
+second, $\mu|_R \in \Phi_c(\ev{R}{G^{\alpha}_{\Dd}})$, which equals
+$\Phi_c(\ev{R}{\dataf(c)})$ by Theorem~\ref{th:claim-delegation}. Then $c$ answers $\mu|_R$, the composite filter keeps it, and it is not pruned. One derivation of $\mu$ survives, and
+Lemma~\ref{lem:routing} emits it.
+\end{proof}
+
+The theorem does not make every emitted mapping a member of
+$\ev{B}{G^{\alpha}_{\Dd}}$. In the first case, the base parts may be copies of triples that
+$c$ claims but does not hold. They arrived before the claim, so the result is kept. This is
+the retraction of Proposition~\ref{prop:non-monotone}, which no engine that emits results
+before discovery ends can avoid. If every triple of $\mu(R)$ is covered, the base
+derivation and the tuple of $c$ denote the same triples, and $\mu$ is stable by
+Lemma~\ref{lem:covered-stable}.
+Likewise, a triple claimed by a composite is filtered only within the blocks delegated to
+that composite.
+\todo{Decide whether to also filter base tuples for claims of composites that answer no
+delegated block, or to state this as a limitation.}
+
+
+\paragraph{Practical Implementation.}
+We follow the table-based routing implementation~\cite{deshpande2004initial} where 
+routing is not decided per tuple.  
+Instead the tuple is looked up in a
+routing table indexed by its mask $M$, and the routing policy reorders this table only every
+$k$ tuples.
+Adding a composite $c$ turns each entry with $M \cap B_c = \emptyset$ into a list of
+alternative routes, the new route holding $c$ and the operators disjoint from both $M$ and
+$B_c$.
+Whenever a table entry with two \emph{distinct} next operator routes is encountered, the
+tuple is pushed to each operator, splitting the join plan.
+As masks range over the patterns of $B$ rather than over
+operators, a composite adds routes but no states, and the table keeps at most $2^{|B|}$
+entries. 
+\todo{Mention how we determine these filter clauses}

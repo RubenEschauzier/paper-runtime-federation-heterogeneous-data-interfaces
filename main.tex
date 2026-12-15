@@ -90,28 +90,24 @@ Your abstract text goes here. Keep it concise, focused on the core database or d
 
 \section{Federation under Discovery}
 \label{sec:federation}
-\input{sections/methodology/preliminaries.tex}
-\input{sections/methodology/discovery_settings.tex}
+\input{sections/federation_under_discovery/preliminaries.tex}
+\input{sections/federation_under_discovery/discovery_settings.tex}
 
 \section{Claim Semantics}
 \label{sec:claim-semantics}
-\input{sections/methodology/claims.tex}
-\input{sections/methodology/query_delegation.tex}
-\input{sections/methodology/monotonicity.tex}
-\input{sections/methodology/namespace_claims.tex}
+\input{sections/claim_semantics/claims.tex}
+\input{sections/claim_semantics/query_delegation.tex}
+\input{sections/claim_semantics/monotonicity.tex}
+\input{sections/claim_semantics/namespace_claims.tex}
 
 \section{System Design}
 \label{sec:system}
-\input{sections/methodology/adaptive_planning.tex}
-\input{sections/methodology//bound_composite_queries.tex}
-
-
-\section{System Application}
-To evaluate the performance impact of delegating sub-queries we implement 
-hybrid federated link traversal-based query processing. Specifically, within solid blabla
-
-Note this is a concrete application of the stuff introduced here, which is not limited to Solid
-and link traversal.
+Theorem~\ref{th:claim-delegation} shows that a sub-query can be delegated correctly at any
+time. We now turn to \emph{how} an engine uses such delegations. This section will outline
+practical implementation details and optimization heuristics.
+\input{sections/system_design/adaptive_planning.tex}
+\input{sections/system_design//bound_composite_queries.tex}
+\input{sections/system_design/implementation_system.tex}
 
 \todo{Mention this paper as someone who already uses stems: https://arxiv.org/pdf/1607.01046}
 
