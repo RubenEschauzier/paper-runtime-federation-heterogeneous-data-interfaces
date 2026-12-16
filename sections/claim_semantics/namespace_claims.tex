@@ -43,11 +43,12 @@ For early result delivery, suppose each composite aggregates every base document
 its namespace, never itself. We call a triple in a base document \emph{local} if
 every composite whose namespace includes the triple's subject also includes the
 document's IRI in its namespace. Any composite that claims the triple therefore
-aggregates the document and holds the triple. Local triples are thus covered, so
-solutions built entirely from them are stable (Lemma~\ref{lem:covered-stable}).
+aggregates the document and holds the triple. A local triple is thus never
+retracted, even before its claimant is discovered, and neither is a solution over local
+and settled triples (Section~\ref{sec:monotonicity}).
 For other triples, if $\disc_B$ lets the engine resolve a subject IRI to its claimant
-or establish that none exists, the engine can check coverage by identying and 
-asking the possible claimant if holds the triple, 
+or establish that none exists, the engine can settle the triple by identifying the possible claimant and
+asking whether it holds the triple, 
 much like authoritative lookups~\cite{harth2012completeness}.
 
 \subsection{Star- and chain-shaped sub-queries}

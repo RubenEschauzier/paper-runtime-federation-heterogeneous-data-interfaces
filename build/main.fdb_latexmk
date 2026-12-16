@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex build/main"] 1797371639.57462 "build/main.aux" "build/main.bbl" "build/main" 1797372279.30674 0
+["bibtex build/main"] 1797412829.21933 "build/main.aux" "build/main.bbl" "build/main" 1797413228.29696 0
   "./ACM-Reference-Format.bst" 1786901164 94292 6c9c536013d461258ea4a4813fe90aa8 ""
   "./references/references.bib" 1797256580.30915 18075 df3e3d2ca8658e56d21b2321520b039c ""
-  "build/main.aux" 1797372279.00879 21750 be12807fe89e432755f5aa50848dc432 "pdflatex"
+  "build/main.aux" 1797413227.95562 21591 6d3dbf72a8d309b31667bbdbf9920bfd "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1797372278.05573 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797372279.30691 0
+["pdflatex"] 1797413226.88072 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797413228.29712 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1797364999.38738 9603 ada2c2be580331d15dd879835c5555bd ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
@@ -253,9 +253,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1796818683.33101 121874 ab3e7308484eb2be849a0198603b06c5 ""
-  "build/main.aux" 1797372279.00879 21750 be12807fe89e432755f5aa50848dc432 "pdflatex"
-  "build/main.bbl" 1797371639.67604 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
-  "build/main.out" 1797372279.00979 4007 875700090e4f3decdc0a948d9cbd0a99 "pdflatex"
+  "build/main.aux" 1797413227.95562 21591 6d3dbf72a8d309b31667bbdbf9920bfd "pdflatex"
+  "build/main.bbl" 1797412829.33514 21587 0761ff9652f9512b3b890c6f4a768087 "bibtex build/main"
+  "build/main.out" 1797413227.95662 4007 875700090e4f3decdc0a948d9cbd0a99 "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/results/fedshop-full/headline-workload-fedshop-full.pdf" 1797347317.91552 37331 b0fe90a61f143a743566f7cfe3726c94 ""
   "figures/results/fedshop-full/load-average-fedshop-full.pdf" 1797347317.91687 12211 151458aaad7e21b4de81c1e842509878 ""
@@ -276,17 +276,17 @@
   "main.tex" 1797364999.38738 9603 ada2c2be580331d15dd879835c5555bd ""
   "reviewing.tex" 1789552718.0583 980 d51272bd43b3bc8006ca62ad1404a4e2 ""
   "sections/claim_semantics/claims.tex" 1797254392.9604 10747 d8385f557e20c47ac3cbd159561058e7 ""
-  "sections/claim_semantics/monotonicity.tex" 1797284361.92656 10417 3e5e66d02d6ad0a7539e96bef5f7051e ""
-  "sections/claim_semantics/namespace_claims.tex" 1797343402.47674 5798 d68a1f9157edd4be73c158625d9f7227 ""
+  "sections/claim_semantics/monotonicity.tex" 1797413226.70363 11247 32c2329f2ce80dae4e44e38ce00913f6 ""
+  "sections/claim_semantics/namespace_claims.tex" 1797410192.4717 5866 470c7a5e52493720696cee901dc26111 ""
   "sections/claim_semantics/query_delegation.tex" 1797283717.79346 5193 986b3c80a90585975aaed944f4bcad0c ""
-  "sections/conclusion/conclusion.tex" 1796916419.68728 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "sections/conclusion/conclusion.tex" 1797412826.03427 191 edc2d0e62b170d0372ffeffa4a1a2061 ""
   "sections/evaluation/evaluation.tex" 1797347852.63093 15096 f37f09b42e477dad7cd4484d4e3bc508 ""
   "sections/federation_under_discovery/discovery_settings.tex" 1797242825.34956 11578 0749a7e7326e5c9b952d161f5671f656 ""
   "sections/federation_under_discovery/preliminaries.tex" 1796909713.67696 3264 af03ee4a7d572a673fe036be519c2087 ""
-  "sections/introduction/introduction.tex" 1797347382.24254 11134 be0c3a3fe8f7b805128550b9d43ffda6 ""
+  "sections/introduction/introduction.tex" 1797372418.17373 10806 138a79b311abc9ff8c9e7c682b965dce ""
   "sections/related_work/related_work.tex" 1796909713.67716 2224 9ea2cfa5a42d56774fa53ddb91e01f8a ""
   "sections/system_design//bound_composite_queries.tex" 1797334066.81383 4099 bc4cc97b9312e121bfd079f12ca945ae ""
-  "sections/system_design/adaptive_planning.tex" 1797372277.88872 19665 e9cca4778976100db1da37a7f851435b ""
+  "sections/system_design/adaptive_planning.tex" 1797410192.47161 19632 2f239d056809e6481d5f35f0e504b4a7 ""
   "sections/system_design/implementation_system.tex" 1797364976.27639 886 13a2007c3571cc0669c81441b8c21d74 ""
   (generated)
   "build/main.aux"
