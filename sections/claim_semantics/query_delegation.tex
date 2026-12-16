@@ -17,8 +17,7 @@ holds and $d$ claims $\tau$, contradicting Assumption~\ref{as:disjoint}.
 
 A composite answers over all of $\mathrm{data}(c)$, including triples it does not claim. 
 We therefore restrict its answer to solutions consisting entirely of triples it claims.
-Unlike the plan of Definition~\ref{def:delegation},
-we therefore partition the solutions of $B'$ rather than the sources. The engine takes
+We use the effective claim as the scope in Definition~\ref{def:delegation}. The engine takes
 the solutions that consist of triples $c$ claims from $c$. All remaining solutions,
 including those that combine claimed and unclaimed triples, come from the \emph{base
 plan}, which evaluates $B'$ as it would without delegation.
@@ -27,11 +26,8 @@ plan}, which evaluates $B'$ as it would without delegation.
 \label{def:claim-delegation}
 Let $c \in \Dd(T)$ be a composite, $B' \subseteq B$ non-empty, and $G = G^{\alpha}_{\Dd}$.
 Write $H_c := \{\, \tau \in \Tt \mid \alpha_c(\tau) = 1 \,\}$ for the triples $c$ claims.
-For a set of solutions $\Omega$ of $B'$, let
-\[
-  \Phi_c(\Omega) \;=\; \bigl\{\, \mu \in \Omega \;\bigm|\; \mu(B') \subseteq H_c \,\bigr\}
-\]
-and $\overline{\Phi}_c(\Omega) = \Omega \setminus \Phi_c(\Omega)$. The claim-delegated
+Abbreviate $\Phi_{H_c}$ and $\overline{\Phi}_{H_c}$ by $\Phi_c$ and
+$\overline{\Phi}_c$, respectively. The claim-delegated
 plan obtains for $B'$
 \[
   R^{*} \;:=\; \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr) \;\cup\;

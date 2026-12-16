@@ -17,8 +17,12 @@ sources that $d$ exposes while $B$ is evaluated.
 
 \begin{definition}[Reachable set, reference answer]
 \label{def:reach}
+Write $G_A := \bigcup_{d \in A} \dataf(d)$ for $A \subseteq \Du$.
 Iterating discovery from the seeds, let
-$\Dd_{i+1} := \Dd_i \cup \bigcup_{d \in \Dd_i} \disc_B\bigl(d, \dataf(d)\bigr)$. The
+\[
+  \Dd_{i+1} := \Dd_i \cup \bigcup_{d \in \Dd_i} \disc_B\bigl(d, \dataf(d)\bigr).
+\]
+The
 \emph{reachable set} is $\reach_B(W) := \bigcup_{i \geq 0} \Dd_i$, and the
 \emph{reference answer} to $B$ is $\ev{B}{G_{\reach_B(W)}}$. Correctness of a delegation
 is always measured against this reference answer, never against the universe $\Du$:
@@ -35,22 +39,28 @@ A source $d \in \Dd$ is \emph{relevant} to a triple pattern $t$ if
 $\ev{t}{\dataf(d)} \neq \emptyset$, as tested by the \textsf{ASK} queries of
 FedX~\cite{schwarte2011fedx}.
 
-\begin{definition}[Delegation]
+An engine need not delegate all solutions of a sub-query together. For example, it
+may ask a manufacturer for solutions built entirely from statements about its products
+and compute the remaining solutions locally.
+
+\begin{definition}[Scope delegation]
 \label{def:delegation}
-Let $B' \subseteq B$ be the delegated fragment and $S \subseteq \Dd$ the
-only sources to which $B'$ is sent as a single conjunctive request. Write
-$G_A := \bigcup_{d \in A} \dataf(d)$ for $A \subseteq \Dd$. The delegated plan obtains for $B'$
+Fix a non-empty $B' \subseteq B$ and a \emph{scope} $H \subseteq \Tt$.
+For a set $\Omega$ of mappings with domain $\mathrm{var}(B')$, write
 \[
-  R \;:=\; \Big( \bigcup_{d \in S} \ev{B'}{\dataf(d)} \Big)
-           \;\cup\; \ev{B'}{G_{\Dd \setminus S}},
+  \Phi_H(\Omega) := \{\,\mu \in \Omega \mid \mu(B') \subseteq H\,\},
+  \qquad \overline{\Phi}_H(\Omega) := \Omega \setminus \Phi_H(\Omega).
 \]
-and the delegation is \emph{correct} if
+We leave $B'$ implicit in the filters. Delegating $B'$ within $H$ to $d \in \Dd$
+is \emph{correct} if $d$ alone returns exactly the in-scope solutions:
 \[
-  R \;\bowtie\; \ev{B \setminus B'}{G_{\Dd}} \;=\; \ev{B}{G_{\Dd}} .
+  \Phi_H(\ev{B'}{\dataf(d)}) = \Phi_H(\ev{B'}{G_{\Dd}}).
 \]
 \end{definition}
 
-This definition follows the federation model of FedQPL~\cite{cheng2020fedqpl}.
+The rest of the plan must still produce $\overline{\Phi}_H(\ev{B'}{G_{\Dd}})$,
+including solutions mixing triples inside and outside $H$. For $H=\Tt$ the
+complement is empty and the entire sub-query is delegated.
 The exclusive groups of FedX~\cite{schwarte2011fedx} rely on a sufficient condition:
 we can correctly delegate a non-empty $B'$ to $d \in \Dd$ if no other source is
 relevant to any of its patterns, i.e.,
@@ -125,21 +135,22 @@ source, e.g.\ through its metadata. An \textsf{ASK} answer alone need not expose
   if it is determined at $T$.
 \end{definition}
 
-\begin{theorem}[Correct delegation is undetermined under incomplete discovery]
+\begin{theorem}[Scope delegation is undetermined under incomplete discovery]
   \label{th:undetermined}
-  There exist a BGP $B$, a sub-BGP $B^{\prime} \subseteq B$, and two observationally
+  There exist a BGP $B$, a non-empty $B' \subseteq B$, a scope $H$, and two observationally
   equivalent states $W_1(T)$ and $W_2(T)$ with $F(T) \neq \emptyset$ such that
-  delegating $B^{\prime}$ to the same $S \subseteq \Dd(T)$ is correct in $W_1(T)$
+  delegating $B'$ within $H$ to the same $d \in \Dd(T)$ is correct in $W_1(T)$
   but not in $W_2(T)$.
 \end{theorem}
 
 \begin{proof}
   Take distinct predicates $q$ and $r$ and let
   \[
-    B^{\prime} \;=\; B \;=\; \bigl\{\, (a, q, b),\ (a, r, ?x) \,\bigr\}.
+    B' = B = \bigl\{\, (?s, q, b),\ (?s, r, ?x) \,\bigr\}.
   \]
+  Let $H$ consist of all triples with subject $a$.
   In both settings the sole seed $d$ holds only $(a,q,b)$ and exposes a second
-  source $d^{*}$, which exposes no further sources. Take $S = \Dd(T) = \{d\}$,
+  source $d^{*}$, which exposes no further sources. Take $\Dd(T) = \{d\}$,
   so $F(T) = \{d^{*}\}$. The source $d^{*}$ is empty in $W_1(T)$, whereas in $W_2(T)$
   \[
     \dataf(d^{*}) \;=\; \bigl\{\, (a, r, e) \,\bigr\}.
@@ -147,23 +158,17 @@ source, e.g.\ through its metadata. An \textsf{ASK} answer alone need not expose
   Since $d^{*} \notin \Dd(T)$, both states induce the observation $O(T)$, and so
   $W_1(T) \sim W_2(T)$.
 
-  Write $G_i$ for the data reachable in $W_i(T)$. Since $B \setminus B^{\prime} =
-  \emptyset$, we have $\ev{B \setminus B^{\prime}}{G_i} = \{\mu_\emptyset\}$, the join
-  identity, and correctness reduces to $R_i = \ev{B}{G_i}$. The pattern $(a, r, ?x)$ has
-  no match within $S$, as $r \neq q$, and $(a, q, b)$ has none outside
-  $S$, where only $d^{*}$ holds data. By Definition~\ref{def:delegation},
+  Write $G_i$ for the data reachable in $W_i(T)$. Since $d$ holds no $r$-triple,
+  its in-scope answer is empty in both states.
+  In $W_1(T)$ neither does any reachable source, so
+  $\Phi_H(\ev{B'}{G_1}) = \emptyset$ and delegation is correct.
+  In $W_2(T)$ the two triples join on $a$ and both lie in $H$, so
   \[
-    R_1 \;=\; R_2 \;=\; \emptyset.
+    \Phi_H(\ev{B'}{G_2})
+    = \bigl\{\, \{?s \mapsto a,\, ?x \mapsto e\} \,\bigr\}
+    \neq \Phi_H(\ev{B'}{\dataf(d)}).
   \]
-
-  In $W_1(T)$ no reachable source holds an $r$-triple, so $\ev{B}{G_1} = \emptyset = R_1$
-  and the delegation is correct. In $W_2(T)$ the triple $(a, q, b)$ of $d$ joins with
-  $(a, r, e)$ of $d^{*}$, so
-  \[
-    \ev{B}{G_2} \;=\; \bigl\{\, \{?x \mapsto e\} \,\bigr\} \;\neq\; R_2,
-  \]
-  and the delegation is not correct. Neither $d$ nor $d^{*}$ yields this solution on its
-  own. It is lost precisely because the join crosses the frontier.
+  Delegation thus misses an in-scope solution whose join crosses the frontier.
 \end{proof}
 
 % \todo{Draft (OLD): original version, kept for comparison. Label renamed.}

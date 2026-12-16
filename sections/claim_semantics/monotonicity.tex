@@ -2,7 +2,6 @@
 
 \subsection{Monotonicity}
 \label{sec:monotonicity}
-\todo{Read this section and rewrite / understand stuff whenever needed}
 In classical (discovery-based) querying, a result is sound the moment it is produced, as
 $\Dd(T)$ grows, so does $G_{\Dd(T)}$, and conjunctive graph query evaluation is 
 monotone~\cite{chandra1977optimal,abiteboul1995foundations}. 
@@ -59,154 +58,130 @@ discovered later claims it, and its claimant admits it at every $T' \geq T$. A s
 of $\Omega(T)$ over settled triples thus lies in every later $\Omega(T')$ and in
 $\ev{B}{G^{\alpha}_{\Dd}}$. 
 
-\todo{Draft: necessity and minimality results. Check the proofs, shorten, and consider
-moving the proofs to the appendix.}
 \subsubsection{Necessity and Minimality}
 \label{sec:necessity}
 
 Proposition~\ref{prop:non-monotone} shows that the claim semantics gives up monotonicity.
-We now show that this cost is not specific to claims. Every semantics that answers over
-the accessed sources, excludes nothing when nothing is declared and makes claim
-delegation correct pays it, and the claim semantics pays the least.
-
-For this we let every source $d$ have a \emph{declared claim} $\sigma_d$ as in
-Definition~\ref{def:claim}, which the engine obtains on accessing $d$. A source that
-declares nothing has $\sigma_d \equiv 0$.
+We now show that this is unavoidable. We consider semantics in which sources may publish
+a transformation of the data, which revert to BGP evaluation when nothing is published,
+and which guarantee delegation regardless of the data held by other sources. Such a
+semantics may have to retract earlier answers. Claims retract exactly the triples that
+delegation requires, as every such semantics excludes at least what the claim semantics
+excludes, and the claim semantics excludes no more.
 
 \begin{definition}[Prefix semantics]
 \label{def:prefix-semantics}
-A \emph{prefix semantics} $\mathcal{S}$ assigns to every BGP $B$ and finite
-$A \subseteq \Du$ an answer $\mathcal{S}_B(A)$ that depends only on $B$ and on the
-identity, the data $\dataf(d)$ and the declared claim $\sigma_d$ of each $d \in A$. Its
-answer at time $T$ is $\mathcal{S}_B(\Dd(T))$, and $\mathcal{S}$ is \emph{monotone} if
-$\mathcal{S}_B(\Dd(T)) \subseteq \mathcal{S}_B(\Dd(T'))$ whenever $T \leq T'$. We call
+Let every source $d$ publish a \emph{transformation}
+$\lambda_d : 2^{\Tt} \to 2^{\Tt}$, which the engine obtains on accessing $d$, with
+$\lambda_d = \mathrm{id}$ if $d$ publishes nothing. We extend the observation of
+Definition~\ref{def:obs-equiv} with the published transformations,
+\[
+  O^{\lambda}(T) \;=\; \bigl\langle\, \Dd(T),\; \dataf|_{\Dd(T)},\;
+  \lambda|_{\Dd(T)} \,\bigr\rangle.
+\]
+A \emph{prefix semantics} $\mathcal{S}$ assigns to every BGP $B$ and state $W(T)$ a set
+$\mathcal{S}_B(T)$ of solutions with domain $\mathrm{var}(B)$ that is determined by $B$
+and $O^{\lambda}(T)$. It is \emph{monotone} if
+$\mathcal{S}_B(T) \subseteq \mathcal{S}_B(T')$ whenever $T \leq T'$. We call
 $\mathcal{S}$
 \begin{itemize}
-  \item \emph{subtractive} if $\mathcal{S}_B(A) \subseteq \ev{B}{G_A}$,
-  \item \emph{conservative} if $\mathcal{S}_B(A) = \ev{B}{G_A}$ whenever
-        $\sigma_d \equiv 0$ for every $d \in A$,
   \item \emph{compositional} if
-        $\mathcal{S}_B(A) = \mathcal{S}_{B'}(A) \bowtie \mathcal{S}_{B \setminus B'}(A)$
-        for every $B' \subseteq B$,
-  \item \emph{delegation-sound} if
-        $\Phi_c\bigl(\mathcal{S}_{B'}(A)\bigr) = \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)$
-        for every composite $c \in A$ and non-empty $B'$.
+        $\mathcal{S}_B(T) = \mathcal{S}_{B'}(T) \bowtie \mathcal{S}_{B \setminus B'}(T)$
+        for every $B' \subseteq B$, and
+  \item \emph{conservative} if $\mathcal{S}_B(T) = \ev{B}{G_{\Dd(T)}}$ whenever
+        $\lambda_d = \mathrm{id}$ for every $d \in \Dd(T)$.
 \end{itemize}
 \end{definition}
 
-A prefix semantics may use declared claims, but nothing requires it to. We call
-$\mathcal{S}$ \emph{declaration-independent} if $\mathcal{S}_B(A)$ does not change when
-the declared claims of the sources in $A$ change. A prefix semantics can only use
-what the engine has accessed, and as a function of $A$ it does not depend on the order
-of discovery. Conservativity demands that sources declaring nothing exclude nothing.
-Authority types~\cite{harth2012completeness} violate it, as they exclude triples on the
-identity of the source alone, which is why they remain monotone. Compositionality makes
-the answer independent of the plan. Delegation soundness is the only property that
-refers to claims. It states, as a requirement on the answer, what the claim of $c$ asks
-for, namely the equality of Theorem~\ref{th:claim-delegation}.
+Conservativity anchors the prefix semantics to the standard semantics. Without published
+transformations, a conservative prefix semantics is BGP
+evaluation~\cite{perez2009semantics,arenas2011querying}, which is monotone.
 
-The \emph{claim semantics} $\mathcal{S}^{\alpha}_B(A) := \ev{B}{G^{T}}$ with
-$\Dd(T) = A$ answers $\Omega(T)$ at $T$. It reads $\sigma_d$ through the effective claims
-$\alpha_d$, whose admissibility depends only on the identity of $d$, so it is a prefix
-semantics. It is subtractive, conservative and compositional, and under
-Assumption~\ref{as:disjoint} it is delegation-sound by Theorem~\ref{th:claim-delegation}
-applied to $A$.
+A prefix semantics $\mathcal{S}$ \emph{delegates} a \emph{scope} $H \subseteq \Tt$ to a
+composite $c \in \Dd(T)$ at $T$ when
+\begin{equation}
+  \label{eq:scope-delegation}
+  \Phi_H\bigl(\mathcal{S}_{B'}(T)\bigr) \;=\; \Phi_H\bigl(\ev{B'}{\dataf(c)}\bigr)
+  \quad \text{for every non-empty } B',
+\end{equation}
+where $\Phi_H$ is the filter of Definition~\ref{def:delegation} for $B'$.
+On solutions whose triples lie in $H$, $\mathcal{S}$ thus agrees with
+the answer of $c$, as BGP evaluation does in Theorem~\ref{th:claim-delegation}.
 
-\begin{theorem}[Conservativity and claim delegation force non-monotonicity]
+\begin{theorem}[Delegation forces retraction]
 \label{th:necessity}
-No conservative and delegation-sound prefix semantics is monotone in every discovery
-setting.
+Fix a composite $c$ and a non-empty scope $H$. Suppose that in every discovery setting
+$c$ can publish a transformation guaranteeing that a conservative prefix semantics
+$\mathcal{S}$ delegates $H$ to $c$ whenever $c$ has been accessed. Then
+$\mathcal{S}$ fails to be monotone in some discovery setting.
 \end{theorem}
 
 \begin{proof}
-  Let $\mathcal{S}$ be conservative and delegation-sound. Take
-  $B = \{(?s, p, ?o)\}$ and $\tau = (s, p, o)$. The setting has a seed $d_0$ with
-  $\dataf(d_0) = \emptyset$ and $\disc_B(d_0, \emptyset) = \{c, d^{*}\}$, a composite
-  $c$ with $\dataf(c) = \emptyset$ and $\alpha_c(\tau) = 1$, and a base source $d^{*}$
-  with $\dataf(d^{*}) = \{\tau\}$. Only $c$ declares a claim. Both
-  $\Dd(T) = \{d_0, d^{*}\}$ and $\Dd(T') = \{d_0, c, d^{*}\}$ are discovery states with
-  $T \leq T'$.
-
-  Let $\mu = \{?s \mapsto s,\ ?o \mapsto o\}$. No source of $\Dd(T)$ declares anything,
-  so by conservativity $\mathcal{S}_B(\Dd(T)) = \ev{B}{\{\tau\}} \ni \mu$. As
-  $\mu(B) = \{\tau\}$ and $c$ claims $\tau$, $\Phi_c$ keeps $\mu$ from any set that
-  contains it. Delegation soundness at $\Dd(T')$ thus gives
-  $\mu \in \mathcal{S}_B(\Dd(T'))$ only if $\mu \in \ev{B}{\dataf(c)} = \emptyset$.
-  Hence $\mu \in \mathcal{S}_B(\Dd(T)) \setminus \mathcal{S}_B(\Dd(T'))$.
+  Suppose $\mathcal{S}$ is monotone in every setting. Take \\ $\tau = (s,p,o) \in H$,
+  $B = \{(?s,p,?o)\}$ and $\mu = \{?s \mapsto s,\ ?o \mapsto o\}$. Let the sole seed
+  $d^{*}$ hold only $\tau$, publish $\lambda_{d^{*}} = \mathrm{id}$ and expose $c$,
+  where $\dataf(c) = \emptyset$ and $c$ publishes such a transformation.
+  Let $\Dd(T) = \{d^{*}\}$ and
+  $\Dd(T') = \{d^{*},c\}$ for $T < T'$. By conservativity and monotonicity,
+  $\mu \in \mathcal{S}_B(T) \subseteq \mathcal{S}_B(T')$. Since
+  $\mu(B) = \{\tau\} \subseteq H$, delegation~\eqref{eq:scope-delegation} implies
+  $\mu \in \ev{B}{\dataf(c)} = \emptyset$, a contradiction.
 \end{proof}
 
-The source $d^{*}$ is the adversary of Theorem~\ref{th:undetermined}. Accessed after
-$c$, it sits behind the frontier while $B$ is delegated to $c$, and delegation soundness
-is what makes that delegation correct. Accessed before $c$, it contributes $\mu$ before
-the claim of $c$ is observed.
+In this setting, $c$ must publish a non-identity transformation, as otherwise
+conservativity would retain $\mu$ at $T'$. Standard BGP evaluation may satisfy
+\eqref{eq:scope-delegation} in a particular state but cannot guarantee it in every setting.
 
-The theorem does not hold vacuously, as the standard semantics belongs to the
-family. It passes declared claims through without using them.
+Claims are transformations of this kind. The \emph{claim restriction} of a composite $c$
+removes the copies of its claimed triples held outside $c$,
+$\lambda_c(G) = \{\, t \in G \mid \alpha_c(t) = 0 \text{ or } t \in \dataf(c) \,\}$,
+and every other source publishes $\mathrm{id}$. Under Assumption~\ref{as:disjoint}, a
+claimed triple is admitted only from its claimant and every other triple from any source
+that holds it, so applying the claim restrictions of $\Dd(T)$ to $G_{\Dd(T)}$ yields
+$G^{T}$. Let $H^{\alpha}_c = \{\, t \mid \alpha_c(t) = 1 \,\}$, and let the claim semantics be
+$\mathcal{S}^{\alpha}_B(T) := \ev{B}{G^{T}} = \Omega(T)$.
 
-\begin{corollary}[Standard semantics]
-\label{cor:standard}
-The standard semantics $\mathcal{S}^{\mathrm{std}}_B(A) := \ev{B}{G_A}$ is a
-declaration-independent, subtractive, conservative, compositional and monotone prefix
-semantics. In some
-discovery setting it is not delegation-sound.
-\end{corollary}
-
-\begin{proof}
-  $\mathcal{S}^{\mathrm{std}}$ depends only on $\dataf$ restricted to $A$, so it is a
-  declaration-independent prefix semantics. It is subtractive and conservative with equality,
-  and compositional as a BGP evaluates to the join of its patterns. It is monotone as
-  $G_A \subseteq G_{A'}$ for $A \subseteq A'$ and BGP evaluation is monotone.
-  Theorem~\ref{th:necessity} then rules out delegation soundness in some setting, namely
-  in the setting of its proof at $\Dd(T')$.
-\end{proof}
-
-Over $A = \Dd$, $\mathcal{S}^{\mathrm{std}}$ is the reference answer of
-Definition~\ref{def:reach}. A closed-world and an open-world reading differ only in
-whether $\mathcal{S}^{\mathrm{std}}_B(\Dd(T))$ is taken as complete, so both answer with
-this semantics. The reference answer itself depends on sources not yet accessed and is no
-prefix semantics.
-
-\begin{theorem}[Claim semantics retracts least]
+\todo{Last part to understand}
+\begin{theorem}[Claim semantics is maximally permissive]
 \label{th:minimal}
-Let $\mathcal{S}$ be a subtractive, compositional and delegation-sound prefix semantics.
-Then $\mathcal{S}_B(A) \subseteq \mathcal{S}^{\alpha}_B(A)$ for every BGP $B$ and finite
-$A \subseteq \Du$. Consequently, if
-$\mu \in \mathcal{S}^{\alpha}_B(\Dd(T)) \setminus \mathcal{S}^{\alpha}_B(\Dd(T'))$
-with $T \leq T'$, then $\mathcal{S}$ does not report $\mu$ at $T$ or retracts it by $T'$.
+Under Assumption~\ref{as:disjoint}, let $\mathcal{S}$ be a compositional prefix
+semantics that delegates $H^{\alpha}_c$ to every composite $c \in \Dd(T)$ at every
+$T$. Then $\mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}} \subseteq \Omega(T)$, and
+$\mathcal{S}^{\alpha}$ is itself a conservative such semantics.
 \end{theorem}
 
 \begin{proof}
-  Write $G^{A}$ for $G^{T}$ with $\Dd(T) = A$. Let $\mu \in \mathcal{S}_B(A)$. As
-  $\mathcal{S}$ is subtractive, $\mathrm{dom}(\mu) = \mathrm{var}(B)$ and
-  $\mu(B) \subseteq G_A$ by~\eqref{eq:bgp-match}. Suppose some $\tau \in \mu(B)$ is not
-  in $G^{A}$. Then $\tau \in \dataf(d)$ for some $d \in A$ that does not claim $\tau$,
-  and some $c \in A \setminus \{d\}$ claims $\tau$. Moreover $\tau \notin \dataf(c)$, as
-  $\tau$ would otherwise be admitted from $c$.
+  $\mathcal{S}^{\alpha}$ is a prefix semantics as $G^{T}$ is determined by
+  $O^{\lambda}(T)$, and it is compositional as a BGP evaluates to the join of its
+  patterns. It is conservative as $G^{T} = G_{\Dd(T)}$ when no source of $\Dd(T)$ claims
+  a triple, and it delegates $H^{\alpha}_c$ by Theorem~\ref{th:claim-delegation} applied
+  to $\Dd(T)$.
 
-  Choose $t \in B$ with $\mu(t) = \tau$ and let $B' = \{t\}$. By compositionality
-  $\mu = \mu_1 \cup \mu_2$ for compatible $\mu_1 \in \mathcal{S}_{B'}(A)$ and
-  $\mu_2 \in \mathcal{S}_{B \setminus B'}(A)$. As $\mathcal{S}$ is subtractive,
-  $\mathrm{dom}(\mu_1) = \mathrm{var}(t)$, so $\mu_1(B') = \{\mu(t)\} = \{\tau\}$, which
-  $c$ claims. Delegation soundness gives
-  $\mu_1 \in \Phi_c\bigl(\ev{B'}{\dataf(c)}\bigr)$ and so $\tau \in \dataf(c)$, a
-  contradiction. Hence $\mu(B) \subseteq G^{A}$ and
-  $\mu \in \mathcal{S}^{\alpha}_B(A)$ by~\eqref{eq:bgp-match}.
-
-  For the consequence, $\mu \notin \mathcal{S}^{\alpha}_B(\Dd(T')) \supseteq
-  \mathcal{S}_B(\Dd(T'))$.
+  Let $\mu \in \mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}}$, so
+  $\mu(B) \subseteq G_{\Dd(T)}$ by~\eqref{eq:bgp-match}. Suppose some $\tau \in \mu(B)$ is not in $G^{T}$. Then
+  $\tau \in H^{\alpha}_c \setminus \dataf(c)$ for some composite $c \in \Dd(T)$. Choose
+  $t \in B$ with $\mu(t) = \tau$ and let $B' = \{t\}$. By compositionality
+  $\mu = \mu_1 \cup \mu_2$ for compatible $\mu_1 \in \mathcal{S}_{B'}(T)$ and
+  $\mu_2 \in \mathcal{S}_{B \setminus B'}(T)$. As $\mathrm{dom}(\mu_1) = \mathrm{var}(t)$,
+  $\mu_1(t) = \mu(t) = \tau \in H^{\alpha}_c$. Delegation~\eqref{eq:scope-delegation} gives
+  $\mu_1 \in \Phi_{H^{\alpha}_c}\bigl(\ev{B'}{\dataf(c)}\bigr)$ and so
+  $\tau \in \dataf(c)$, a contradiction. Hence $\mu(B) \subseteq G^{T}$ and
+  $\mu \in \Omega(T)$ by~\eqref{eq:bgp-match}.
 \end{proof}
 
-Under Assumption~\ref{as:disjoint} the claim semantics is itself subtractive,
-compositional and delegation-sound, so it is the greatest such semantics. It reports
-every solution as early as any of them, and each solution it retracts is retracted or
-withheld by all of them. The proof needs delegation for single patterns. A semantics
-that admits delegation only for some fixed $B'$ can keep solutions that mix a claimed
-triple held elsewhere with unclaimed ones, as $\overline{\Phi}_c$ passes them to the
-rest of the plan.
+Claim semantics thus retains every solution supported by the accessed data that any
+compositional semantics respecting the same delegations can retain.
 
-With $H_c$ as in Definition~\ref{def:claim-delegation}, Assumption~\ref{as:disjoint} gives
-$G^{\alpha}_{\Dd} = G_{\Dd} \setminus \bigcup_{c} (H_c \setminus \dataf(c))$. Read as a
-denial constraint violated by single triples, a claimed triple held outside its claimant
-admits exactly one maximal subset repair~\todo{cite Arenas, Bertossi, Chomicki, PODS
-1999}, and claims answer over it.
-
+% Removed from Sec. necessity, candidates for related work:
+% - Authority types~\cite{harth2012completeness} violate conservativity, as they exclude
+%   triples on the identity of the source alone, which is why they remain monotone.
+% - For monotone patterns the certain answers under the open-world semantics of RDF
+%   coincide with the evaluation~\cite[Proposition~3.1]{arenas2011querying}, so a
+%   closed-world and an open-world reading give the same answers.
+% - The proof of Theorem~\ref{th:minimal} needs delegation for single patterns. A
+%   semantics that admits delegation only for some fixed $B'$ can keep solutions that mix
+%   a claimed triple held elsewhere with other triples, as $\overline{\Phi}_c$ passes them
+%   to the rest of the plan.
+% - Read as a denial constraint violated by single triples, a claimed triple held outside
+%   its claimant admits exactly one maximal subset repair~\todo{cite Arenas, Bertossi,
+%   Chomicki, PODS 1999}, namely $G^{\alpha}_{\Dd}$, and claims answer over it.

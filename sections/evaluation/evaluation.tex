@@ -70,13 +70,13 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
     \caption{Speedup over pattern-only by query time, on SolidBench and FedShop-discovery.}
     \label{fig:time-classes}
   \end{subfigure}
-  \caption{Answer delivery on SolidBench and FedShop-discovery. (a, b)~Fraction of the answer delivered
-  over time, relative to the total time of pattern-only (geometric mean over query instances). Arrows mark
-  the speedup of composite sources over pattern-only at 10\%, 50\% and 100\% of the answer. Shaded
-  bands are the noise between repetitions. (c)~Answer arrival rate of composite sources per query instance,
-  relative to pattern-only as the baseline (log scale), grouped by the time pattern-only takes to the complete
-  answer. Instances are slower, within $\pm$10\%, or faster than pattern-only. Bars mark the geometric
-  mean per group, with its value and the number of instances on the right.}
+  \caption{    
+  Answer delivery on SolidBench and FedShop-discovery. (a, b)~Fraction of the answer delivered
+  , relative to the total time of pattern-only (geometric mean over matched query instances) with Shaded
+  areas indicating repetition noise. 
+  (c)~Speedup of answer arrival rate of composite sources per query instance,
+  relative to pattern-only as the baseline (log scale), grouped by pattern-only execution time.
+  Bars mark the geometric mean speedup per group.}
   \label{fig:full-results}
 \end{figure*}
 

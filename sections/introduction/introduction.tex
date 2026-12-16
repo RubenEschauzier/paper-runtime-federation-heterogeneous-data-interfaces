@@ -55,10 +55,12 @@ Whether this delegation is correct depends on every \emph{other} source, as a si
 matching triple elsewhere can complete a join the delegated sub-query misses. A classical
 federation has fixed members and verifies this before execution using \textsf{ASK} queries,
 statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,liu2024fedup,boisteau2026fedivers}.
-In runtime federation, even knowing the full contents of every source accessed so far
-does not in general suffice to establish whether a delegation is correct
-(Theorem~\ref{th:undetermined}). An engine can still delegate single triple patterns,
-which distribute over sources, but must account for joins across sources.
+Even if the engine needs only solutions built entirely from triples in a given
+region, such as statements about one manufacturer's products, the full contents of
+every source accessed so far do not in general suffice to determine whether one
+source returns exactly those solutions (Theorem~\ref{th:undetermined}).
+An engine can still send single triple patterns to every reachable source and
+union their answers, but must account for joins across sources.
 
 
 Runtime federation also changes what the answer to a query should be. In an open federation,
@@ -100,13 +102,17 @@ declare themselves and the engine discovers during execution, without a global c
 
 
 Although we present our results for RDF, they hold for conjunctive queries over any
-federation whose sources can be addressed. Under claim semantics, delegating any
-sub-query covered by a claim to the claimant is correct. The engine can establish this
+federation whose sources can be addressed. Under claim semantics, the claimant
+returns exactly the solutions of a conjunctive sub-query built entirely from
+triples in its claim, after filtering its answer to that region. The engine can establish this
 as soon as it learns the claim, without downloading the claimant's data
 (Theorem~\ref{th:claim-delegation}).
 The price is monotonicity: discovering a claim can invalidate a result already produced.
-We show that this is unavoidable if claim delegation must preserve the standard answer
-whenever no source has yet made a claim.
+We show that guaranteeing such delegation for every non-empty sub-query is incompatible
+with monotonicity if the standard answer must be preserved whenever no accessed source
+has made a claim. Among compositional semantics guaranteeing the same delegations,
+claim semantics retains every answer supported by the accessed data that any of them
+can retain (Theorem~\ref{th:minimal}).
 
 
 As a practical instantiation of our framework, we define admissibility via subject
