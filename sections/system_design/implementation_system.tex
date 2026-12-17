@@ -1,13 +1,18 @@
 \subsection{Implementation}
-
-To test this system, we have implemented it in the Link Traversal engine Comunica. Link Traversal is a natural discovery-based
-querying approach which ....
-Comunica is the state-of-the-art for Link Traversal and is implemented in Javascript.
-The implementation is highly modular, thus easily allowing new composite source types (besides the already included) to be added
-in future work.
-We chose this as the implementation test-bed as Comunica allows easy combination of discovery-based querying and federation,
-has access to many state-of-the-art federation algorithms and is easily extendible due to its modular architecture.
-This implementation is thus only an example of a runtime federation engine and is not tied to its exact use-case.
-
-Mention reachability as the discovery function. In general match the theory setting to the link Traversal
-setting.
+\label{sec:implementation}
+We implement our approach in Comunica~\cite{taelman2018comunica}, a modular open-source
+SPARQL engine written in JavaScript. Comunica supports Link Traversal-based Query Processing
+(LTQP)~\cite{hartig2009executing, hartig2012foundations,taelman2023structural,eschauzier2025revisiting}, which evaluates a query over
+documents it discovers during execution by following links, starting from a set of seed
+documents. LTQP is one instance of a discovery setting (Definition~\ref{def:setting}).
+Base sources are Linked Data documents, the seeds $\Dd_0$ are given by the user or taken from
+the query, and the discovery function $\disc_B$ is a \emph{reachability
+criterion}~\cite{hartig2012foundations} that selects which URIs in $\dataf(d)$ to follow
+for $B$. The reachable set $\reach_B(W)$ is thus the set of documents reachable under this
+criterion. A SPARQL endpoint over a set of documents is a composite source, discovered
+through the same links and added to the running plan as in Section~\ref{sec:planning}.
+We chose Comunica because it combines runtime discovery with existing federation
+algorithms, and its modular design allows other composite source types to be added as
+separate modules. Nothing in Sections~\ref{sec:authority}--\ref{sec:bound} depends on
+traversal itself, so any engine that discovers sources at runtime can host the same
+mechanisms.

@@ -41,10 +41,12 @@
 %% Metadata
 % \title{Adaptive Runtime Federation in Discovery-based Querying}
 % \title{Adaptive Runtime Source Discovery in Federated Query Processing}
-\title{Scalable Runtime Federation of Graph Data via Authority Claims}
+\title{Runtime Federation of Graph Data using Authority Claims}
+
 % Alternative: 
 % Scalable Runtime Federation of Knowledge Graphs via Authority-Based Query Delegation
 % Scalable Runtime Federation of Graph Data via Authority Claims
+% Safe Join Pushdown for Runtime Federation of Graph Data via Authority Claims
 % Other?
 
 
@@ -102,9 +104,19 @@ Your abstract text goes here. Keep it concise, focused on the core database or d
 
 \section{System Design}
 \label{sec:system}
-Theorem~\ref{th:claim-delegation} shows that a sub-query can be delegated correctly at any
-time. We now turn to \emph{how} an engine uses such delegations. This section will outline
-practical implementation details and optimization heuristics.
+We now show how an engine uses Theorem~\ref{th:claim-delegation} during execution.
+For this section only, we assume claim completeness.
+
+\begin{assumption}[Claim completeness]
+\label{as:claim-complete}
+Every claimed triple in the reachable federation is held by its claimant:
+$G_{\Dd} \cap H_c \subseteq \dataf(c)$ for every composite $c \in \Dd$.
+\end{assumption}
+
+Claims thus exclude only redundant copies, so $G^\alpha_{\Dd} = G_{\Dd}$ and
+$G^T = G_{\Dd(T)}$ at every discovery step. No solution needs to be retracted.
+The engine must still ensure that the base plan and composites together produce
+each solution exactly once.
 \input{sections/system_design/adaptive_planning.tex}
 \input{sections/system_design//bound_composite_queries.tex}
 \input{sections/system_design/implementation_system.tex}

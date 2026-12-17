@@ -141,36 +141,88 @@ that holds it, so applying the claim restrictions of $\Dd(T)$ to $G_{\Dd(T)}$ yi
 $G^{T}$. Let $H^{\alpha}_c = \{\, t \mid \alpha_c(t) = 1 \,\}$, and let the claim semantics be
 $\mathcal{S}^{\alpha}_B(T) := \ev{B}{G^{T}} = \Omega(T)$.
 
-\todo{Last part to understand}
+% \begin{theorem}[Claim semantics is maximally permissive]
+% \label{th:minimal}
+% Under Assumption~\ref{as:disjoint}, let $\mathcal{S}$ be a compositional prefix
+% semantics that delegates $H^{\alpha}_c$ to every composite $c \in \Dd(T)$ at every
+% $T$. Then $\mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}} \subseteq \Omega(T)$, and
+% $\mathcal{S}^{\alpha}$ is itself a conservative such semantics.
+% \end{theorem}
+
+% \begin{proof}
+%   $\mathcal{S}^{\alpha}$ is a prefix semantics as $G^{T}$ is determined by
+%   $O^{\lambda}(T)$, and it is compositional as a BGP evaluates to the join of its
+%   patterns. It is conservative as $G^{T} = G_{\Dd(T)}$ when no source of $\Dd(T)$ claims
+%   a triple, and it delegates $H^{\alpha}_c$ by Theorem~\ref{th:claim-delegation} applied
+%   to $\Dd(T)$.
+
+%   Let $\mu \in \mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}}$, so
+%   $\mu(B) \subseteq G_{\Dd(T)}$ by~\eqref{eq:bgp-match}. Suppose some $\tau \in \mu(B)$ is not in $G^{T}$. Then
+%   $\tau \in H^{\alpha}_c \setminus \dataf(c)$ for some composite $c \in \Dd(T)$. Choose
+%   $t \in B$ with $\mu(t) = \tau$ and let $B' = \{t\}$. By compositionality
+%   $\mu = \mu_1 \cup \mu_2$ for compatible $\mu_1 \in \mathcal{S}_{B'}(T)$ and
+%   $\mu_2 \in \mathcal{S}_{B \setminus B'}(T)$. As $\mathrm{dom}(\mu_1) = \mathrm{var}(t)$,
+%   $\mu_1(t) = \mu(t) = \tau \in H^{\alpha}_c$. Delegation~\eqref{eq:scope-delegation} gives
+%   $\mu_1 \in \Phi_{H^{\alpha}_c}\bigl(\ev{B'}{\dataf(c)}\bigr)$ and so
+%   $\tau \in \dataf(c)$, a contradiction. Hence $\mu(B) \subseteq G^{T}$ and
+%   $\mu \in \Omega(T)$ by~\eqref{eq:bgp-match}.
+% \end{proof}
+
+% Claim semantics thus retains every solution supported by the accessed data that any
+% compositional semantics respecting the same delegations can retain.
+
+% ===== ALTERNATIVE VERSION (for comparison, remove one of the two) =====
 \begin{theorem}[Claim semantics is maximally permissive]
 \label{th:minimal}
-Under Assumption~\ref{as:disjoint}, let $\mathcal{S}$ be a compositional prefix
-semantics that delegates $H^{\alpha}_c$ to every composite $c \in \Dd(T)$ at every
-$T$. Then $\mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}} \subseteq \Omega(T)$, and
-$\mathcal{S}^{\alpha}$ is itself a conservative such semantics.
+Under Assumption~\ref{as:disjoint}, let $\mathcal{S}$ be a
+compositional prefix semantics that delegates $H^{\alpha}_c$
+to every composite $c \in \Dd(T)$ at every $T$. Then
+\[
+  \mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}}
+  \subseteq \Omega(T),
+\]
+and claim semantics attains this bound.
 \end{theorem}
 
 \begin{proof}
-  $\mathcal{S}^{\alpha}$ is a prefix semantics as $G^{T}$ is determined by
-  $O^{\lambda}(T)$, and it is compositional as a BGP evaluates to the join of its
-  patterns. It is conservative as $G^{T} = G_{\Dd(T)}$ when no source of $\Dd(T)$ claims
-  a triple, and it delegates $H^{\alpha}_c$ by Theorem~\ref{th:claim-delegation} applied
-  to $\Dd(T)$.
+Let $\mu \in \mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}}$.
+By~\eqref{eq:bgp-match}, it suffices to show that every
+triple of $\mu(B)$ lies in $G^{T}$.
 
-  Let $\mu \in \mathcal{S}_B(T) \cap \ev{B}{G_{\Dd(T)}}$, so
-  $\mu(B) \subseteq G_{\Dd(T)}$ by~\eqref{eq:bgp-match}. Suppose some $\tau \in \mu(B)$ is not in $G^{T}$. Then
-  $\tau \in H^{\alpha}_c \setminus \dataf(c)$ for some composite $c \in \Dd(T)$. Choose
-  $t \in B$ with $\mu(t) = \tau$ and let $B' = \{t\}$. By compositionality
-  $\mu = \mu_1 \cup \mu_2$ for compatible $\mu_1 \in \mathcal{S}_{B'}(T)$ and
-  $\mu_2 \in \mathcal{S}_{B \setminus B'}(T)$. As $\mathrm{dom}(\mu_1) = \mathrm{var}(t)$,
-  $\mu_1(t) = \mu(t) = \tau \in H^{\alpha}_c$. Delegation~\eqref{eq:scope-delegation} gives
-  $\mu_1 \in \Phi_{H^{\alpha}_c}\bigl(\ev{B'}{\dataf(c)}\bigr)$ and so
-  $\tau \in \dataf(c)$, a contradiction. Hence $\mu(B) \subseteq G^{T}$ and
-  $\mu \in \Omega(T)$ by~\eqref{eq:bgp-match}.
+Fix $t \in B$ and write $\tau = \mu(t)$.
+As $\tau \in G_{\Dd(T)}$, some accessed source holds it.
+If no accessed composite claims $\tau$, it is admitted
+from that source and hence lies in $G^{T}$.
+
+Otherwise, let $c \in \Dd(T)$ claim $\tau$.
+By compositionality, the restriction
+$\nu = \mu|_{\mathrm{var}(t)}$ belongs to
+$\mathcal{S}_{\{t\}}(T)$.
+Since $\nu(t) = \tau \in H^{\alpha}_c$, delegation
+of the single pattern $t$ gives
+\[
+  \nu \in
+  \Phi_{H^{\alpha}_c}(\mathcal{S}_{\{t\}}(T))
+  =
+  \Phi_{H^{\alpha}_c}(\ev{\{t\}}{\dataf(c)}).
+\]
+Thus $\tau \in \dataf(c)$.
+As $c$ both claims and holds $\tau$, it is admitted
+from $c$ and hence lies in $G^{T}$.
+
+In either case $\tau \in G^{T}$, so
+$\mu(B) \subseteq G^{T}$ and $\mu \in \Omega(T)$.
+
+Finally, claim semantics is compositional by BGP evaluation
+and delegates each $H^{\alpha}_c$ by
+Theorem~\ref{th:claim-delegation} applied to $\Dd(T)$.
+Since $G^{T} \subseteq G_{\Dd(T)}$, it attains the bound.
 \end{proof}
 
-Claim semantics thus retains every solution supported by the accessed data that any
-compositional semantics respecting the same delegations can retain.
+Claim semantics thus retains every solution supported by
+the accessed data that any compositional semantics
+respecting the same delegations can retain.
+
 
 % Removed from Sec. necessity, candidates for related work:
 % - Authority types~\cite{harth2012completeness} violate conservativity, as they exclude

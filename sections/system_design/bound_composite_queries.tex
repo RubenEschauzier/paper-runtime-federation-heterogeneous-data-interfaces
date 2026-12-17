@@ -16,17 +16,16 @@ SELECT * WHERE {
 }
 \end{lstlisting}
 
-\todo{Evaluate this BIND part for correctness}
 For a star whose subject the composite claims, the claim guarantees the attached
-pattern's answer only if the composite also claims the subject bound to ?o3.
-We therefore include the attached pattern as an OPTIONAL. In Listing~\ref{lst:extended}
-it binds no new variable, so a match and a miss would otherwise yield the same row.
-To distinguish them, the OPTIONAL must bind a fresh marker on a match, e.g.\
-\texttt{BIND(true AS ?matched)} inside the optional group.
-For an in-namespace ?o3 we keep only marked rows and remove the marker.
-Otherwise we project onto the star variables, discard duplicates and join the
-attached pattern locally.
-However, the OPTIONAL does not make the server-side join more selective.
+pattern's answer only if it also claims the subject bound to ?o3.
+We therefore include the attached pattern as an OPTIONAL.
+Since the attached pattern in Listing~\ref{lst:extended} binds no new variable,
+the OPTIONAL binds a marker on a match (\texttt{BIND(true AS ?m)}).
+We keep marked rows with a claimed ?o3 and remove their marker.
+All other rows are projected onto the star variables, deduplicated
+and joined with the attached pattern locally.
+The OPTIONAL does not make the server-side join more selective.
+
 
 When the selective pattern lies in a different composite source than the star, a single request cannot answer the query.
 In Listing~\ref{lst:bound}, the interests of Alice fall in the namespace of one composite source, while the documents are spread over others.
@@ -44,28 +43,27 @@ SELECT * WHERE {
 }
 \end{lstlisting}
 
-\todo{Eval correctness and reduce prose size}
-In discovery-based federation, a bind join does not always improve performance.
-We call a seed \emph{one-shot} if the engine can establish its complete set of
-bindings from one source independently of subsequent discovery. Otherwise new
-bindings may trickle in as sources are discovered, requiring further requests to
-each composite bound so far.
-Under subject-determined claims, a constant subject suffices for a one-shot seed
-once the engine has identified its claimant and obtained its complete answer.
-Disjointness alone guarantees at most one claimant, not that one exists.
-A constant object alone does not guarantee a one-shot seed.
-We therefore only use a bind join for sufficiently small ($\leq$ 500 matches) one-shot seeds and send the star sub-query without a VALUES clause otherwise.
-When the star is bound on its subject, we only send values within the namespace of the source.
+When bind-join seed values are retrieved from multiple sources, each seed arrival
+triggers another bound composite request to execute the bind join. We therefore restrict
+the bind-join optimization to seeds that the engine can guarantee exist in only one source.
+Under subject-claims, a constant subject becomes a \emph{one-shot} seed once the
+engine has determined which source claims it. By contrast, constant objects offer no such
+guarantee, so their bindings may trickle in from several sources during query execution.
+Consequently, we only use a bind join for sufficiently small ($\leq$ 500 matches)
+one-shot seeds and otherwise send the star sub-query without a VALUES clause.
 
-A seed can also reach the star through a chain of several patterns, or through a cycle.
-Binding such a chain hop by hop need not be one-shot, as each hop may need several sources, and every hop adds a round trip that must pay off against sending the star unbound.
-Deciding this requires a cost model for discovery-based federation, which is beyond the scope of this paper.
-As such queries do not occur in our benchmarks, we only bind seeds of a single pattern.
+A seed can also reach the star through a chain of several patterns or through a cycle.
+Binding a chain hop by hop may require several sources per hop, so the same
+rule excludes these composite requests.
+Since such queries do not occur in our benchmarks, we only bind seeds that reach the
+star through a single pattern.
+Our binding rule is a simple, conservative heuristic and likely not optimal.
+Improving it requires a cost model for discovery-based federation,
+which is beyond the scope of this paper.
 
 As an additional optimization, we push the filters of the query into the sub-query sent to a composite source,
 following the standard filter pushdown rules of SPARQL~\cite{schmidt2010foundations}. 
-meaning a filter is pushed when all its variables are bound by the patterns of the sub-query. 
-The filter is kept in the local plan, so pushdown only reduces what the source returns and does not change the results.
+Meaning a filter is pushed when all its variables are bound by the patterns of the sub-query. 
 
 These optimizations use VALUES, FILTER, OPTIONAL and BIND.
 For interfaces that only accept (specific) sub-queries or BGPs, such as materialized views~\cite{chirkova2012materialized,halevy2001answering} 

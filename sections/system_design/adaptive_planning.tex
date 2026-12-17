@@ -322,18 +322,6 @@ $\Phi_c(\ev{R}{\dataf(c)})$ by Theorem~\ref{th:claim-delegation}. Then $c$ answe
 Lemma~\ref{lem:routing} emits it.
 \end{proof}
 
-The theorem does not make every emitted mapping a member of
-$\ev{B}{G^{\alpha}_{\Dd}}$. In the first case, the base parts may be copies of triples that
-$c$ claims but does not hold. They arrived before the claim, so the result is kept. This is
-the retraction of Proposition~\ref{prop:non-monotone}, which no engine that emits results
-before discovery ends can avoid. If $c$ holds every triple of $\mu(R)$, these
-triples are settled and $\mu$ is never retracted (Section~\ref{sec:monotonicity}).
-Likewise, a triple claimed by a composite is filtered only within the blocks delegated to
-that composite.
-\todo{Decide whether to also filter base tuples for claims of composites that answer no
-delegated block, or to state this as a limitation.}
-
-
 \paragraph{Practical Implementation.}
 \todo{Fix this referring to the old design of composite sources and in intro}
 We follow the table-based routing implementation~\cite{deshpande2004initial} where 
