@@ -115,34 +115,22 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
 
 \begin{figure}[t]
   \centering
-  \begin{subfigure}[t]{0.49\columnwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/fedshop-full/load-average-fedshop-full.pdf}
-    \caption{FedShop: average load (cores).}
-    \label{fig:fedshop-load-average}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.49\columnwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/fedshop-full/load-cpu-time-fedshop-full.pdf}
-    \caption{FedShop: CPU time (s).}
-    \label{fig:fedshop-load-cpu}
-  \end{subfigure}
+  \includegraphics[width=\columnwidth]{figures/results/load-legend.pdf}
 
-  \vspace{0.5em}
   \begin{subfigure}[t]{0.49\columnwidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/results/solidbench/load-average-solidbench.pdf}
-    \caption{SolidBench: average load (cores).}
-    \label{fig:solidbench-load-average}
+    \includegraphics[width=\linewidth]{figures/results/fedshop-full/load-combined-fedshop-full.pdf}
+    \caption{FedShop-discovery.}
+    \label{fig:fedshop-load}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.49\columnwidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/results/solidbench/load-cpu-time-solidbench.pdf}
-    \caption{SolidBench: CPU time (s).}
-    \label{fig:solidbench-load-cpu}
+    \includegraphics[width=\linewidth]{figures/results/solidbench/load-combined-solidbench.pdf}
+    \caption{SolidBench.}
+    \label{fig:solidbench-load}
   \end{subfigure}
-  \caption{Server-side cost per query instance on FedShop-discovery and SolidBench (log scales).
-  Hollow markers are instances in which a repetition timed out.}
+  \caption{Server-side cost per query instance: average load (left axis, cores) and CPU time (right axis, s,
+  log scale). On FedShop the CPU time of traversal-only is capped by the timeout.}
   \label{fig:load}
 \end{figure}
 
@@ -178,8 +166,9 @@ composite sources), as its queries run much longer. SolidBench shows the same: c
 Thus, on both benchmarks the queries that benefit from composite sources gain a lot, at a small server-side
 cost compared to pattern-only.
 
-To compare against federation without discovery or claim semantics, we run the FedX algorithm in Comunica
-on FedShop. FedX receives all \emph{reachable} endpoints upfront, but must still run its source selection
+To compare against federation without discovery or claim semantics, we run the classical 
+FedX algorithm~\cite{schwarte2011fedx} in Comunica on FedShop. 
+FedX receives all \emph{reachable} endpoints upfront, but must still run its source selection
 phase to build a query plan. Table~\ref{tab:fedx-requests} shows that this phase sends many requests to the
 endpoints. For the instances with the most requests (median of 81k per execution over 440 endpoints),
 38 of the 39 instances time out, with a geometric mean slowdown of at least 16.7$\times$ compared to
