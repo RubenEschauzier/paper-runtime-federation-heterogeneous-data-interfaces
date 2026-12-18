@@ -146,7 +146,7 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
   \label{fig:load}
 \end{figure}
 
-
+\todo{Completely change this section's prose and probably analysis}
 Figures~\ref{fig:solidbench-headline} and~\ref{fig:fedshop-headline} compare the workloads: per instance,
 we express when the answer arrives as a fraction of the total time of pattern-only, and take the geometric
 mean over instances. Answers that never arrive count at the timeout, which makes the speedups lower bounds.
@@ -178,8 +178,33 @@ composite sources), as its queries run much longer. SolidBench shows the same: c
 Thus, on both benchmarks the queries that benefit from composite sources gain a lot, at a small server-side
 cost compared to pattern-only.
 
-\todo{Add FedX baseline and mention that the existing state-of-the-art discovery-based engine implementation 
-(without adaptive) is MUCH slower and not considered }
+To compare against federation without discovery or claim semantics, we run the FedX algorithm in Comunica
+on FedShop. FedX receives all \emph{reachable} endpoints upfront, but must still run its source selection
+phase to build a query plan. Table~\ref{tab:fedx-requests} shows that this phase sends many requests to the
+endpoints. For the instances with the most requests (median of 81k per execution over 440 endpoints),
+38 of the 39 instances time out, with a geometric mean slowdown of at least 16.7$\times$ compared to
+composite sources. This matches earlier results on
+FedShop~\cite{dang2023fedshop}. Claim semantics could also reduce the cost of source selection in FedX, which
+we leave to future work.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    FedX requests & Instances & Endpoints & Timed out & Slowdown \\
+    \midrule
+    Few (2.2k)   & 39 & 23  & 1  & 2.1$\times$ \\
+    Many (81k)   & 39 & 440 & 38 & $\geq$16.7$\times$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{FedX on FedShop, grouped by its median HTTP
+    requests per execution. The table shows FedX sends many requests when given
+    a large number of endpoints, which results in significant slowdowns compared to composite source
+    join pushdown during discovery.}
+  \label{tab:fedx-requests}
+\end{table}
+
 
 \subsection{Scaling FedShop}
 To evaluate the scaling characteristics of our method, we scale FedShop-discovery along three axes: the size of the
