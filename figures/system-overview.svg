@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240pt" height="132pt" viewBox="0 0 240 132"
+     font-family="Linux Libertine O, Linux Libertine, serif" font-size="7" fill="#1a1a1a">
+  <!-- System overview for the introduction. Single column (acmart \columnwidth = 241pt).
+       Sources (a given landscape, linked): base sources found so far (left), a composite c whose
+       claim covers several base sources (orange), and base sources not yet discovered (right).
+       Engine: Discovery runs continuously. Base tuples go into the SteMs of t1..t3. The orange
+       path, left to right: (1) Discovery finds the claim of c, (2) Delegation decides which
+       sub-query B_c of Q to delegate, (3) B_c goes to c, which evaluates it over all base
+       sources it claims, (4) the answers enter the SteM of c, attached to the SteMs of t2 and t3.
+       Both kinds of SteMs serve the same eddy, which (5) emits results. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"
+            orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5"
+            orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4"
+            orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b5b85"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4"
+            orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9822b"/></marker>
+    <g id="cyl">
+      <path d="M0,1.8 V9.2 A5,1.8 0 0 0 10,9.2 V1.8" fill="#fff" stroke="#777" stroke-width="0.5"/>
+      <ellipse cx="5" cy="1.8" rx="5" ry="1.8" fill="#fff" stroke="#777" stroke-width="0.5"/>
+    </g>
+    <g id="cylf">
+      <path d="M0,1.8 V9.2 A5,1.8 0 0 0 10,9.2 V1.8" fill="#f8f8f8" stroke="#aaa" stroke-width="0.5"
+            stroke-dasharray="1.2,0.8"/>
+      <ellipse cx="5" cy="1.8" rx="5" ry="1.8" fill="#f8f8f8" stroke="#aaa" stroke-width="0.5"
+               stroke-dasharray="1.2,0.8"/>
+    </g>
+    <circle id="n" r="3.6" fill="#d9822b"/>
+  </defs>
+
+  <!-- ================= Lanes ================= -->
+  <rect x="0" y="0" width="240" height="62" rx="4" fill="#f3f3f3"/>
+  <text x="5" y="9.5" font-size="6.5" font-weight="bold" fill="#666">Sources</text>
+
+  <rect x="0" y="72" width="240" height="60" rx="4" fill="#eaf0f8"/>
+  <text x="235" y="80.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="#3b5b85">Engine</text>
+
+  <!-- ================= Sources ================= -->
+  <!-- base sources found so far -->
+  <use href="#cyl" x="6" y="20"/>
+  <use href="#cyl" x="26" y="20"/>
+  <use href="#cyl" x="16" y="38"/>
+
+  <!-- composite source c: its claim covers several base sources, all served by c -->
+  <rect x="42" y="13" width="100" height="45" rx="4" fill="#fdf0e1" stroke="#d9822b" stroke-width="0.6"
+        stroke-dasharray="2,1"/>
+  <text x="46" y="21.5" font-size="6.5" font-style="italic" fill="#b0651a">claim of composite c</text>
+  <path d="M96.5,45.6 V42.5 M64.5,42.5 H128.5 M64.5,42.5 V38.8 M80.5,42.5 V38.8 M96.5,42.5 V38.8
+           M112.5,42.5 V38.8 M128.5,42.5 V38.8" fill="none" stroke="#d9822b" stroke-width="0.5"/>
+  <use href="#cyl" x="59.5" y="27"/>
+  <use href="#cyl" x="75.5" y="27"/>
+  <use href="#cyl" x="91.5" y="27"/>
+  <use href="#cyl" x="107.5" y="27"/>
+  <use href="#cyl" x="123.5" y="27"/>
+  <path d="M84.5,48 V54 A12,2.4 0 0 0 108.5,54 V48" fill="#fff" stroke="#d9822b" stroke-width="0.7"/>
+  <ellipse cx="96.5" cy="48" rx="12" ry="2.4" fill="#fff" stroke="#d9822b" stroke-width="0.7"/>
+  <text x="96.5" y="55" text-anchor="middle" font-size="7.5" font-style="italic">c</text>
+
+  <!-- links between sources -->
+  <g fill="none" stroke="#888" stroke-width="0.45" stroke-dasharray="1,0.8" marker-end="url(#ag)">
+    <line x1="16" y1="25.5" x2="25.4" y2="25.5"/>
+    <line x1="10" y1="31.5" x2="15.6" y2="37.2"/>
+    <line x1="36" y1="26" x2="58.8" y2="31"/>
+    <line x1="133.8" y1="31" x2="151.4" y2="27"/>
+    <line x1="162" y1="27.5" x2="173.4" y2="33.5"/>
+    <line x1="184" y1="35.5" x2="195.4" y2="29.5"/>
+  </g>
+
+  <!-- base sources not yet discovered -->
+  <use href="#cylf" x="152" y="22"/>
+  <use href="#cylf" x="174" y="30"/>
+  <use href="#cylf" x="196" y="22"/>
+  <text x="190" y="50" text-anchor="middle" font-size="5.5" font-style="italic" fill="#888">not yet discovered</text>
+
+  <!-- ================= Engine ================= -->
+  <!-- Discovery, running continuously -->
+  <line x1="21" y1="49.4" x2="21" y2="85.4" stroke="#888" stroke-width="0.7" marker-end="url(#ag)"/>
+  <rect x="4" y="86" width="50" height="26" rx="2" fill="#fff" stroke="#3b5b85" stroke-width="0.7"/>
+  <text x="29" y="96.5" text-anchor="middle" font-size="6.5" fill="#3b5b85">Discovery</text>
+  <path d="M15.5,100.9 A3,3 0 1 1 12.5,100.9" fill="none" stroke="#3b5b85" stroke-width="0.6"/>
+  <path d="M14.3,99.9 L11.4,100.1 L12.7,102.3 Z" fill="#3b5b85"/>
+  <text x="20" y="105.6" font-size="5.2" font-style="italic" fill="#666">continuous</text>
+
+  <!-- Delegation: decides which part of Q goes to c -->
+  <rect x="64" y="86" width="54" height="26" rx="2" fill="#fff" stroke="#3b5b85" stroke-width="0.7"/>
+  <rect x="86" y="91.2" width="21" height="8.6" rx="1.5" fill="#fdf0e1" stroke="#d9822b" stroke-width="0.6"/>
+  <text x="85" y="97.5" text-anchor="end" font-size="6"><tspan font-style="italic">Q</tspan>&#8201;=&#8201;<tspan font-style="italic">t</tspan><tspan font-size="4.3" dy="1.2">1</tspan><tspan dy="-1.2">&#8201;⋈</tspan></text>
+  <text x="96.5" y="97.5" text-anchor="middle" font-size="6"><tspan font-style="italic">t</tspan><tspan font-size="4.3" dy="1.2">2</tspan><tspan dy="-1.2">&#8201;⋈&#8201;</tspan><tspan font-style="italic">t</tspan><tspan font-size="4.3" dy="1.2">3</tspan></text>
+  <text x="91" y="108" text-anchor="middle" font-size="6.5" fill="#3b5b85">Delegation</text>
+
+  <!-- one join: SteMs of t1..t3 and the SteM of c, all routed by the eddy -->
+  <rect x="130" y="82" width="53" height="35" rx="2" fill="#fff" stroke="#3b5b85" stroke-width="0.5"/>
+  <text x="133.5" y="90" font-size="5.5" font-style="italic" fill="#555">SteMs</text>
+  <g fill="#fff" stroke="#3b5b85" stroke-width="0.6">
+    <rect x="134" y="101" width="13" height="11" rx="1.2"/>
+    <rect x="150" y="101" width="13" height="11" rx="1.2"/>
+    <rect x="166" y="101" width="13" height="11" rx="1.2"/>
+  </g>
+  <g font-style="italic" text-anchor="middle">
+    <text x="140.5" y="108.8">t<tspan font-size="5" font-style="normal" dy="1.3">1</tspan></text>
+    <text x="156.5" y="108.8">t<tspan font-size="5" font-style="normal" dy="1.3">2</tspan></text>
+    <text x="172.5" y="108.8">t<tspan font-size="5" font-style="normal" dy="1.3">3</tspan></text>
+  </g>
+  <rect x="150" y="86.5" width="29" height="9" rx="1.2" fill="#fdf0e1" stroke="#d9822b" stroke-width="0.8"/>
+  <text x="164.5" y="93" text-anchor="middle" font-size="6"><tspan font-style="italic">c</tspan>: <tspan font-style="italic">t</tspan><tspan font-size="4.3" dy="1.2">2</tspan><tspan font-style="italic" dx="1.2" dy="-1.2">t</tspan><tspan font-size="4.3" dy="1.2">3</tspan></text>
+  <path d="M156.5,95.5 V101 M172.5,95.5 V101" stroke="#d9822b" stroke-width="0.8"/>
+
+  <line x1="183" y1="100" x2="190" y2="100" stroke="#3b5b85" stroke-width="0.7"/>
+  <circle cx="199" cy="100" r="9" fill="#fff" stroke="#3b5b85" stroke-width="0.7"/>
+  <text x="199" y="102" text-anchor="middle" font-size="6">Eddy</text>
+
+  <!-- base tuples from Discovery into the SteMs of t1..t3 -->
+  <path d="M29,112 V125 H172.5 M140.5,125 V116 M156.5,125 V116 M172.5,125 V116" fill="none"
+        stroke="#1a1a1a" stroke-width="0.7"/>
+  <g stroke="#1a1a1a" stroke-width="0.7" marker-end="url(#a)">
+    <line x1="140.5" y1="116.5" x2="140.5" y2="112.4"/>
+    <line x1="156.5" y1="116.5" x2="156.5" y2="112.4"/>
+    <line x1="172.5" y1="116.5" x2="172.5" y2="112.4"/>
+  </g>
+  <text x="80" y="123" text-anchor="middle" font-size="6">tuples of base sources</text>
+
+  <!-- ================= Orange flow, left to right ================= -->
+  <!-- (1) discover the claim of c -->
+  <line x1="47" y1="58" x2="47" y2="85.4" stroke="#d9822b" stroke-width="1" marker-end="url(#ao)"/>
+  <use href="#n" x="47" y="67"/>
+  <text x="47" y="68.9" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#fff">1</text>
+  <text x="52.5" y="69" font-size="6" fill="#b0651a">claim</text>
+
+  <!-- claim handed to Delegation; (2) decide B_c -->
+  <line x1="54" y1="99" x2="63.4" y2="99" stroke="#d9822b" stroke-width="1" marker-end="url(#ao)"/>
+  <use href="#n" x="64" y="86"/>
+  <text x="64" y="87.9" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#fff">2</text>
+  <text x="69.5" y="83" font-size="6" fill="#b0651a">decide</text>
+
+  <!-- (3) send B_c to c -->
+  <line x1="96.5" y1="91.2" x2="96.5" y2="56.6" stroke="#d9822b" stroke-width="1" marker-end="url(#ao)"/>
+  <use href="#n" x="96.5" y="67"/>
+  <text x="96.5" y="68.9" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#fff">3</text>
+  <text x="90.5" y="69" text-anchor="end" font-size="6" fill="#b0651a"><tspan font-style="italic">B</tspan><tspan font-style="italic" font-size="4.3" dy="1.2">c</tspan></text>
+
+  <!-- (4) answers into the SteM of c -->
+  <path d="M108.5,52 H164.5 V85.9" fill="none" stroke="#d9822b" stroke-width="1" marker-end="url(#ao)"/>
+  <use href="#n" x="164.5" y="67"/>
+  <text x="164.5" y="68.9" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#fff">4</text>
+  <text x="170" y="69" font-size="6" fill="#b0651a">answers</text>
+
+  <!-- (5) results -->
+  <line x1="208" y1="100" x2="237.4" y2="100" stroke="#1a1a1a" stroke-width="0.7" marker-end="url(#a)"/>
+  <circle cx="213.5" cy="94" r="3.6" fill="#1a1a1a"/>
+  <text x="213.5" y="95.9" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#fff">5</text>
+  <text x="218.5" y="96" font-size="6">results</text>
+</svg>

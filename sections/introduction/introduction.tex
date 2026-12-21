@@ -1,22 +1,13 @@
 % Draft notes this version was written from: notes/introduction-draft-notes.tex
 \todo{Address readme table or other things}
-\todo{System diagram of our method}
 \todo{Expected reviewer attacks; make sure the paper answers each:
 (1)~Shallow theory: Theorem\todo{Insert here?} is a two-source adversary argument and the
 delegation theorem is short. Answer with the necessity result (todo in the monotonicity section)
 and a proof that the routing produces every solution exactly once.
-(2)~Baselines: only configurations of our own engine. Add an external federated engine (FedX) in
-a setting where it can run, all endpoints known upfront.
-(3)~Absolute performance: Comunica is a JavaScript research engine; argue the gains come from
-fewer requests and earlier results, not from the engine.
 (4)~Modest average gains (1.2--2$\times$): lean on the free adoption (no slower result arrival
 without endpoints) and on the impossibility result, not on the numbers. (My own note):
 Will also lean on the strong scaling results (as performance of composites gets better with scale)
 and try to find if the non-improving queries delegate joins at all? Not all queries can benefit.
-(5)~Positioning: the implementation is link traversal over CSS; describe the setting generically
-in the system section.
-(6)~Assumptions: Skolemised sources, disjoint claims, namespace aggregation; the overlap section
-is empty.
 (7)~Unfinished parts: related work, system section, results, and the planning section still describes
 the design before virtual composites.}
 
@@ -62,6 +53,17 @@ source returns exactly those solutions (Theorem~\ref{th:undetermined}).
 An engine can still send single triple patterns to every reachable source and
 union their answers, but must account for joins across sources.
 
+\begin{figure}[t]
+  \centering
+  \includegraphics{figures/system-overview.pdf}
+  \caption{Overview of our approach. Sources link to each other, and a composite source $c$
+    claims several base sources. The engine discovers sources continuously and feeds the tuples
+    of base sources into the SteMs of an eddy. (1)~When it discovers the claim of $c$, (2)~it
+    decides which sub-query $B_c$ of $Q$ to delegate and (3)~sends it to $c$, which evaluates it
+    over all claimed base sources. (4)~The answers enter a SteM attached to the SteMs of $t_2$
+    and $t_3$, and (5)~the eddy produces results.}
+  \label{fig:overview}
+\end{figure}
 
 Runtime federation also changes what the answer to a query should be. In an open federation,
 any data provider can make any statement, such as resellers republishing outdated
@@ -77,6 +79,7 @@ holds every answer to a pattern~\cite{levy1996complete,darari2013completeness}. 
 use authority to decide which data count and, in the case of authority classes, which data
 sources discovery must retrieve. None of them uses it to delegate sub-queries to sources
 that aggregate the data of others.
+
 
 
 Our central observation is that the two problems share a solution. If one source is the
@@ -133,7 +136,8 @@ parallel~\cite{wei2024rome,justen2024polar} requires fixing a set of plans upfro
 can grow combinatorially with the composite sources and the sub-queries they allow.
 Instead, we build on State Modules (STeMs)~\cite{raman2003using}, which keep one state
 per input, allowing a newly discovered composite source to simply become a new input to
-the adaptive routing machinery.
+the adaptive routing machinery. Figure~\ref{fig:overview} gives an overview of our approach.
+
 
 \todo{After paper is complete look at this again if its correct}
 \noindent In summary, we make the following contributions:

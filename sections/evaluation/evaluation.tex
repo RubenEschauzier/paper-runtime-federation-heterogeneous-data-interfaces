@@ -57,7 +57,7 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
   \begin{subfigure}[t]{0.48\textwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/results/fedshop-full/headline-workload-fedshop-full.pdf}
-    \caption{FedShop-discovery: answers proportion delivered over time.}
+    \caption{FedShop-discovery answers proportion delivered over time.}
     \label{fig:fedshop-headline}
   \end{subfigure}
 
@@ -70,7 +70,7 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
   \end{subfigure}
   \caption{    
   Answer delivery on SolidBench and FedShop-discovery. (a, b)~Fraction of the answer delivered
-  , relative to the total time of pattern-only (geometric mean over matched query instances) with Shaded
+  , relative to the total time of pattern-only (geometric mean over matched query instances) with shaded
   areas indicating repetition noise. 
   (c)~Speedup of answer arrival rate of composite sources per query instance,
   relative to pattern-only as the baseline (log scale), grouped by pattern-only execution time.
@@ -78,40 +78,6 @@ The discoverable document server and Virtuoso endpoints share 2 cores, while the
   \label{fig:full-results}
 \end{figure*}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics{figures/results/scaling/scaling-legend.pdf}\\[0.2em]
-  \begin{subfigure}[t]{0.245\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-pod-size.pdf}
-    \caption{Store size.}
-    \label{fig:scaling-size}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.245\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-n-pods.pdf}
-    \caption{Number of stores.}
-    \label{fig:scaling-count}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.245\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-endpoints-vs-pattern-only.pdf}
-    \caption{Endpoints, vs.\ pattern-only.}
-    \label{fig:scaling-endpoints-pattern}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.245\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-endpoints-vs-traversal-only.pdf}
-    \caption{Endpoints, vs.\ traversal-only.}
-    \label{fig:scaling-endpoints-traversal}
-  \end{subfigure}
-  \caption{Speedup of composite sources on FedShop-discovery when scaling the data stores (log scales), to the
-  first 10\%, half and the whole answer: geometric mean over query instances, with its 95\% bootstrap interval.
-  Answers that never arrive count at the timeout. (a, b)~Size and number of data stores, relative to the
-  default generation, against pattern-only. (c, d)~Percentage of discovered publishers with an
-  endpoint, against pattern-only and traversal-only.}
-  \label{fig:scaling}
-\end{figure*}
 
 \begin{figure}[t]
   \centering
@@ -203,6 +169,7 @@ we only compare configurations within a point. Every instance runs once as warm-
 timeout of 180\,s that grows with the data (360\,s at 2$\times$ and 720\,s at 4$\times$). Figure~\ref{fig:scaling} shows the speedup of composite sources at every point, computed as in
 Figure~\ref{fig:full-results}.
 
+
 \paragraph{Store size}
 We scale the data per store from 0.5$\times$ to 4$\times$ (1.0M to 7.4M triples), keeping about 1,480 stores.
 The gain of composite sources grows with the size of the stores (Figure~\ref{fig:scaling-size}): from 1.30$\times$
@@ -233,6 +200,40 @@ Thus, in hybrid federation settings using composite sources is worthwhile as soo
 \todo{The intro says results then arrive ``as fast as without our approach''. True against pattern-only
 (0.996$\times$ to the first 10\%, 1.02$\times$ to the whole answer), not quite against traversal-only
 (0.92$\times$, 95\% CI 0.87--0.99, and 0.96$\times$, CI 0.91--1.00). Align the intro.}
+\begin{figure*}[t]
+  \centering
+  \includegraphics{figures/results/scaling/scaling-legend.pdf}\\[0.2em]
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-pod-size.pdf}
+    \caption{Store size.}
+    \label{fig:scaling-size}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-n-pods.pdf}
+    \caption{Number of stores.}
+    \label{fig:scaling-count}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-endpoints-vs-pattern-only.pdf}
+    \caption{Endpoints, vs.\ pattern-only.}
+    \label{fig:scaling-endpoints-pattern}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.245\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/results/scaling/scaling-endpoints-vs-traversal-only.pdf}
+    \caption{Endpoints, vs.\ traversal-only.}
+    \label{fig:scaling-endpoints-traversal}
+  \end{subfigure}
+  \caption{Speedup of composite sources on FedShop-discovery when scaling the data stores (log scales), to the
+  first 10\%, half and the whole answer: geometric mean over query instances, with its 95\% bootstrap interval.
+  Answers that never arrive count at the timeout. (a, b)~Size and number of data stores, relative to the
+  default generation, against pattern-only. (c, d)~Percentage of discovered publishers with an
+  endpoint, against pattern-only and traversal-only.}
+  \label{fig:scaling}
+\end{figure*}
 
 \subsection{Micro-benchmarks}
 
