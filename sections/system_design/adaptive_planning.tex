@@ -322,19 +322,4 @@ $\Phi_c(\ev{R}{\dataf(c)})$ by Theorem~\ref{th:claim-delegation}. Then $c$ answe
 Lemma~\ref{lem:routing} emits it.
 \end{proof}
 
-\paragraph{Practical Implementation.}
-\todo{Fix this referring to the old design of composite sources and in intro}
-We follow the table-based routing implementation~\cite{deshpande2004initial} where 
-routing is not decided per tuple.  
-Instead the tuple is looked up in a
-routing table indexed by its mask $M$, and the routing policy reorders this table only every
-$k$ tuples.
-Adding a composite $c$ turns each entry with $M \cap B_c = \emptyset$ into a list of
-alternative routes, the new route holding $c$ and the operators disjoint from both $M$ and
-$B_c$.
-Whenever a table entry with two \emph{distinct} next operator routes is encountered, the
-tuple is pushed to each operator, splitting the join plan.
-As masks range over the patterns of $B$ rather than over
-operators, a composite adds routes but no states, and the table keeps at most $2^{|B|}$
-entries. 
 \todo{Mention how we determine these filter clauses}

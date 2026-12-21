@@ -19,9 +19,8 @@ query interfaces ranging from plain documents to endpoints supporting
 conjunctive queries~\cite{van2024granular,chirkova2012materialized}. 
 Consumers discover these providers dynamically through data links, registries, 
 or search, as seen in data spaces and data markets~\todo{cite}.
-Recent advances in AI agents further underscore the need for structured,
-current, and attributable data to ground responses and actions, 
-a process that frequently requires querying previously unseen sources.
+AI agents add to this need, as grounding their responses and actions in current,
+attributable data often requires querying previously unseen sources.
 
 
 As an example, consider the graph data that thousands of web shops publish as schema.org
@@ -46,12 +45,11 @@ Whether this delegation is correct depends on every \emph{other} source, as a si
 matching triple elsewhere can complete a join the delegated sub-query misses. A classical
 federation has fixed members and verifies this before execution using \textsf{ASK} queries,
 statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,liu2024fedup,boisteau2026fedivers}.
-Even if the engine needs only solutions built entirely from triples in a given
-region, such as statements about one manufacturer's products, the full contents of
-every source accessed so far do not in general suffice to determine whether one
-source returns exactly those solutions (Theorem~\ref{th:undetermined}).
-An engine can still send single triple patterns to every reachable source and
-union their answers, but must account for joins across sources.
+Even for solutions built only from triples in one region, such as statements about one
+manufacturer's products, the sources accessed so far do not in general determine whether
+one source returns exactly those solutions (Theorem~\ref{th:undetermined}).
+The engine can only fall back to sending single triple patterns to every reachable source
+and joining their answers locally.
 
 \begin{figure}[t]
   \centering
@@ -66,18 +64,17 @@ union their answers, but must account for joins across sources.
 \end{figure}
 
 Runtime federation also changes what the answer to a query should be. In an open federation,
-any data provider can make any statement, such as resellers republishing outdated
-specifications, price aggregators copying offers, and competitors marking products as out
-of stock. Standard (federated) query semantics take the union over all sources, thus
-treating all statements as equally ``true.'' That it matters \emph{who} may speak about a
-resource is well known. Authoritative reasoning accepts statements about a term only from
+any provider can make any statement, from resellers republishing outdated specifications to
+competitors marking products as out of stock. Standard federated semantics take the union
+over all sources and treat all statements as equally ``true.'' Prior work recognizes that
+it matters \emph{who} may speak about a resource. Authoritative reasoning accepts statements about a term only from
 the source its IRI dereferences to~\cite{hogan2009authoritative}, authority classes
 restrict answers by where each triple was retrieved~\cite{harth2012completeness}, subweb
 specifications let publishers and consumers declare which sources to trust for
 what~\cite{bogaerts2021subweb}, and completeness statements let a source declare that it
 holds every answer to a pattern~\cite{levy1996complete,darari2013completeness}. These works
-use authority to decide which data count and, in the case of authority classes, which data
-sources discovery must retrieve. None of them uses it to delegate sub-queries to sources
+use authority to decide which data count and, for authority classes, which sources
+discovery must retrieve. None uses it to delegate sub-queries to sources
 that aggregate the data of others.
 
 
@@ -95,10 +92,9 @@ decides whether those claims are admissible.
 
 Under claim semantics, query answers are evaluated as if data in a claimed region occurs
 exclusively at the claimant. Like the closed-world assumption, this is a rule for answering
-queries, not an assertion about the data. Claims are also a form of authority over data,
-since a claim prevents other sources from contributing to the claimed region. In the
-shopping example, a manufacturer may claim data about its products. Doing so protects the
-manufacturer from resellers or competitors publishing stale or inaccurate specifications.
+queries, not an assertion about the data. In the shopping example, a manufacturer may claim
+data about its products, which protects it from resellers or competitors publishing stale
+specifications.
 When no source makes a claim, claim semantics coincides with standard semantics. From a
 database perspective, claims act as a horizontal partitioning of the data that sources
 declare themselves and the engine discovers during execution, without a global catalogue.
@@ -134,7 +130,7 @@ eddy~\cite{avnur2000eddies} scatters join state across operators according to pa
 routing decisions~\cite{deshpande2004lifting}. Running alternative plans in
 parallel~\cite{wei2024rome,justen2024polar} requires fixing a set of plans upfront that
 can grow combinatorially with the composite sources and the sub-queries they allow.
-Instead, we build on State Modules (STeMs)~\cite{raman2003using}, which keep one state
+Instead, we build on State Modules (SteMs)~\cite{raman2003using}, which keep one state
 per input, allowing a newly discovered composite source to simply become a new input to
 the adaptive routing machinery. Figure~\ref{fig:overview} gives an overview of our approach.
 
@@ -142,25 +138,19 @@ the adaptive routing machinery. Figure~\ref{fig:overview} gives an overview of o
 \todo{After paper is complete look at this again if its correct}
 \noindent In summary, we make the following contributions:
 \begin{itemize}
-  \item We formalize runtime federation and show that, under standard semantics, an
-    engine cannot in general determine whether delegating a conjunctive sub-query is
-    correct while discovery is incomplete (Section~\ref{sec:authority}).
-  \item We introduce claim semantics, prove that delegation to a claimant is correct under
-    incomplete discovery, characterize the loss of monotonicity this entails, and instantiate
-    claims by namespaces, showing which sub-query shapes benefit
-    (Section~\ref{sec:namespace-claims}).
-  \item We present an adaptive execution strategy that integrates sub-query answers from
-    sources discovered at runtime into a running plan, using State Modules with exclusion masks
-    so that no solution is produced twice, together with a rule for when a delegated sub-query
-    should be bound to values already known (Section~\ref{sec:planning}).
+  \item We formalize runtime federation and show that under standard semantics, an engine
+    cannot in general verify a delegation during discovery (Section~\ref{sec:authority}).
+  \item We introduce claim semantics and prove that delegation to a claimant is correct under
+    incomplete discovery. We show that any semantics guaranteeing such delegation must give up
+    monotonicity, and that claim semantics retains the most answers among them. We instantiate
+    claims by subject namespaces (Section~\ref{sec:claim-semantics}).
+  \item We integrate composite sources discovered at runtime into a running SteM-based plan
+    without changing its routing table, prove that every solution is produced exactly once,
+    and extend delegated sub-queries with selective attached patterns (Section~\ref{sec:system}).
   \item We implement our approach in the open-source engine Comunica~\cite{taelman2018comunica}
-    and evaluate it on FedShop~\cite{dang2023fedshop}, turned into a runtime-federation
-    benchmark. Our approach delivers the first 10\% of the answer up to 17.5$\times$ sooner
-    (1.59$\times$ on average) than per-pattern delegation, and the complete answer
-    up to 16.6$\times$ sooner (at least 2.81$\times$ on
-    average) than an engine that uses no endpoints. When no source exposes an endpoint,
-    results arrive as fast as without our approach, so providers can adopt it
-    incrementally.~\todo{Endpoint-coverage claim still from the old run; see the endpoint-coverage note in
-    the evaluation.}
+    and evaluate it on SolidBench~\cite{taelman2023structural} and a runtime-federation version
+    of FedShop~\cite{dang2023fedshop}. On FedShop, it delivers the complete answer with a
+    geometric mean speedup of 1.68$\times$ over delegating only single triple patterns, and at
+    least 2.81$\times$ over an engine that uses no endpoints.
 \end{itemize}
 

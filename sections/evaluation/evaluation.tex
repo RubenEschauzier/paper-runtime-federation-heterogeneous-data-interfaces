@@ -1,14 +1,16 @@
+\todo{This evaluation only requires the scaling figures to be redone and then its results are complete and we can do the discussion 
+part}
 For our evaluation we will use Solidbench~\cite{taelman2023structural}, the standard discovery-based querying benchmark simulating 
 a social media application and the federated query benchmark FedShop~\cite{dang2023fedshop} but converted to a hybrid discovery and federation design. 
 Finally, we will run micro-benchmarks to evaluate aspects of query performance in isolation to give insight into where composites
 source can and cannot help. 
 
 We compare three configurations of the same engine to isolate algorithmic differences from implementation details.
-\emph{Traversal-only} follows links and uses the STeMs~\cite{raman2003using} and never uses a composite source.
+\emph{Traversal-only} follows links and uses the SteMs~\cite{raman2003using} and never uses a composite source.
 \emph{Pattern-only} also sends single triple patterns to the composite sources it discovers,
 but executes all joins locally.
 \emph{Composite sources} delegates the sub-queries that claims allow (Section~\ref{sec:planning}).
-We use traversal-only as a strong baseline, as STeMs deliver the whole answer at least 1.9$\times$ sooner than
+We use traversal-only as a strong baseline, as SteMs deliver the whole answer at least 1.9$\times$ sooner than
 Comunica's default join optimizer, the zero-knowledge heuristic~\cite{hartig2011zero}, on SolidBench. While on
 FedShop-discovery the default join does not complete 57 of 78 instances within the timeout.
 
