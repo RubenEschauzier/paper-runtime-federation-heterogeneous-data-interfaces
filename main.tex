@@ -1,5 +1,17 @@
 % !TEX root = main.tex
-\documentclass[sigconf,review,anonymous]{acmart}
+\documentclass[sigconf, nonacm]{acmart}
+
+%%% do not modify the following VLDB block %%
+%%% VLDB block start %%%
+\usepackage{pvldb}% VLDB/PVLDB formatting overrides, see pvldb.sty for details.
+%%% VLDB block end %%%
+
+%% Paper-specific PVLDB values (DOI and pages are assigned during production).
+\renewcommand\vldbdoi{XX.XX/XXX.XX}
+\renewcommand\vldbpages{XXX-XXX}
+% leave empty if no availability url should be set
+\renewcommand\vldbavailabilityurl{}
+
 \usepackage{graphicx}
 %% acmart loads newtxmath, which already defines \Bbbk; amssymb would clash.
 \let\Bbbk\relax
@@ -31,12 +43,6 @@
 \newcommand{\disc}{\mathsf{disc}}
 \newcommand{\reach}{\mathrm{reach}}
 
-%% Rights / Conference Info Management
-%% SIGMOD camera-ready will require specific copyright macros;
-%% for submission/review, suppressing them keeps the layout clean.
-\settopmatter{printacmref=false} % Suppress ACM reference block for review
-\renewcommand\footnotetextcopyrightpermission[1]{} % Suppress copyright footnote for review
-\pagestyle{plain} % Simple page numbering for review
 \lstset{language=SQL,morekeywords={PREFIX,java,rdf,rdfs,url}}
 %% Metadata
 % \title{Adaptive Runtime Federation in Discovery-based Querying}
@@ -51,14 +57,16 @@
 
 
 %% Author block
-%% Anonymized automatically because the 'anonymous' class option is active.
-\author{Anonymous Author(s)}
-\affiliation{
-  \institution{Institution Name}
-  \city{City}
-  \country{Country}
+%% PVLDB is single-blind: names and affiliations must be on the first page.
+%% TODO: add co-authors.
+\author{Ruben Eschauzier}
+\orcid{0000-0002-6475-806X}
+\affiliation{%
+  \institution{Ghent University -- imec}
+  \city{Ghent}
+  \country{Belgium}
 }
-\email{author@domain.edu}
+\email{ruben.eschauzier@ugent.be}
 
 \input{reviewing}
 
@@ -69,22 +77,12 @@
 Your abstract text goes here. Keep it concise, focused on the core database or data management challenge, your approach, and key experimental findings.
 \end{abstract}
 
-%% CCS Concepts and Keywords (often required for final publication)
-\begin{CCSXML}
-
-   
-       10002951.10002952
-       Information systems~Data management systems
-       500
-   
- 
-\end{CCSXML}
-
-\ccsdesc[500]{Information systems~Data management systems}
-
-\keywords{databases, query processing, distributed systems}
-
 \maketitle
+
+%%% do not modify the following VLDB block %%
+%%% VLDB block start %%%
+\vldbtopmatter
+%%% VLDB block end %%%
 
 \section{Introduction}
 
