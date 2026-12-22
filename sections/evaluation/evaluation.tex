@@ -151,10 +151,8 @@ we leave to future work.
     Many (81k)   & 39 & 440 & 38 & $\geq$17.9$\times$ \\
     \bottomrule
   \end{tabular}
-  \caption{FedX on FedShop, grouped by its median HTTP
-    requests per execution. The table shows FedX sends many requests when given
-    a large number of endpoints, which results in significant slowdowns compared to composite source
-    join pushdown during discovery.}
+  \caption{FedX on FedShop, grouped by median HTTP requests per execution. Slowdown is relative to
+    composite sources.}
   \label{tab:fedx-requests}
 \end{table}
 
@@ -171,12 +169,12 @@ Figure~\ref{fig:full-results}.
 
 
 \paragraph{Store size}
-\todo{Redo when results are in}
+\todo{Review this new section}
 We scale the data per store from 0.5$\times$ to 4$\times$ (1.0M to 7.4M total triples), keeping about 1,480 stores.
-The gain of composite sources grows with the size of the stores (Figure~\ref{fig:scaling-size}): from 1.30$\times$
-to 2.27$\times$ to the first 10\%, and from 1.24$\times$ to at least 2.89$\times$ to the whole answer.
+The gain of composite sources grows with the size of the stores (Figure~\ref{fig:scaling-size}): from 1.27$\times$
+to 2.22$\times$ to the first 10\%, and from 1.18$\times$ to at least 2.59$\times$ to the whole answer.
 At 4$\times$ pattern-only does not complete 3 of 80 instances. Over the 77 instances both complete the gain to the
-whole answer is still 2.67$\times$.
+whole answer is still 2.39$\times$.
 \todo{Explain why (e.g., more matches per triple pattern for pattern-only to transfer and join); check before claiming.}
 
 \paragraph{Store count}
@@ -235,34 +233,46 @@ expose endpoints.
 \end{figure*}
 
 \subsection{Micro-benchmarks}
+\label{sec:micro}
 
-\todo{Describe the micro-benchmarks and discuss Figures~\ref{fig:micro-selectivity-locality}
-and~\ref{fig:micro-bound-composites}.}
+To find when delegation pays off, we vary one query property at a time on synthetic data with 10 endpoints, all known
+upfront. Unless stated otherwise, speedups compare the median time to the whole answer over 5 runs.
 
-The system relies on several heuristics to decide how to pushdown sub-queries to a composite-source and in what
-way (as a bound join or a single pattern). To analyse their effectiveness and merit we design several micro-benchmarks
-from the FedShop data that fix certain attributes about the query execution and measure the performance of composite-source pushdown
-compared to pattern-only.
+\paragraph{Selectivity}
+Let $\sigma$ be the number of solutions of a star divided by the matches of one of its patterns.
+Fully delegated stars, with a constant or without (\emph{join}), deliver the answer 15--28$\times$ sooner at
+$\sigma \leq 0.1$ (Figure~\ref{fig:micro-selectivity-locality}(a)). The gain shrinks as $\sigma$ grows and is gone for
+the join star at $\sigma = 4$. With one extra pattern that must be joined locally (\emph{mixed}), it never exceeds
+1.6$\times$. Delegation thus pays off most when it covers the whole query.
 
+\paragraph{Hop locality}
+We extend a star with an additional hop pattern, of which a fraction $h$ leads to another store, and delegate the star
+and the hop in one request (Section~\ref{sec:bound}).
+Figure~\ref{fig:micro-selectivity-locality}(b) shows that hop locality directly determines how much of the answer
+arrives early. The first $1-h$ of the answer, for which the hop stays local, arrives 12--24$\times$ sooner. Beyond this
+point the speedup drops sharply, to 1.0--1.1$\times$ for the whole answer, as the engine must join the remaining hops
+itself. When delegating only the star, the whole answer arrives 1.2--1.5$\times$ sooner at every $h$. Including the hop
+thus trades a slightly later whole answer for a much earlier local part.
 
-
+\paragraph{Binding}
+We only bind one-shot seeds of at most 500 values, which is 5--7$\times$ faster than requesting the whole star at
+$\sigma = 1$ (Figure~\ref{fig:micro-bound-composites}). Without this threshold, large seeds become up to 25$\times$
+slower. The rule is conservative, as binding would also help for seeds of up to 5,000 values at $\sigma = 1$ and for
+most trickling seeds at $\sigma \geq 1$.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/results/micro/micro-selectivity-locality.pdf}
-  \caption{Speedup of composite sources over pattern-only (log scale). (a)~B2: selectivity $\sigma$ of the
-  delegated sub-query, for constant, join and mixed queries. (b)~B3: fraction $h$ of hops that lead to another
-  store, with and without extended blocks, to the first result and the whole answer.}
+  \caption{Speedup of composite sources over pattern-only (log scale). (a)~By selectivity $\sigma$ of the
+  delegated star. (b)~By share of the answer received, delegating the star with its hop for each fraction $h$ of hops to another
+  store, and delegating the star only (geometric mean over all $h$).}
   \label{fig:micro-selectivity-locality}
 \end{figure}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/results/micro/micro-bound-composites.pdf}
-  \caption{Speedup of bound composites over composite sources without binding (log scale). (a)~B4b: number of seed documents
-  when seeds trickle in, per selectivity $\sigma$. (b)~B4c: number of seed values $n$ arriving at once,
-  with the 500-value rule and without a threshold.}
+  \caption{Speedup of binding over requesting the whole star (log scale). (a)~Trickling seeds of 500 values, by number of
+  documents they are spread over. (b)~One-shot seeds, by number of values, with and without the 500-value threshold.}
   \label{fig:micro-bound-composites}
 \end{figure}
-
-
