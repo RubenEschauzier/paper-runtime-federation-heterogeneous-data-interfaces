@@ -323,3 +323,70 @@ Lemma~\ref{lem:routing} emits it.
 \end{proof}
 
 \todo{Mention how we determine these filter clauses}
+
+% ---------------------------------------------------------------------------
+% DRAFT: correctness via the single deviation from SteM joins
+% ---------------------------------------------------------------------------
+\paragraph{Correctness (draft).}
+A SteM join emits every result exactly once if every input tuple is built
+once~\cite{raman2003using}. Composites break this assumption, as a solution of a delegated
+block can enter twice, once from $c$ and once from the base SteMs of its patterns. We show
+that the filters keep exactly one of the two. Their conditions only become true as a
+partial result is extended, so discarding a partial result discards exactly the results
+that complete it.
+
+\begin{theorem}[Exactly once]
+\label{th:exactly-once-draft}
+Under Assumptions~\ref{as:skolem} and~\ref{as:disjoint}, subject-determined claims, and
+(A1) and (A2), the engine emits every mapping at most once. If all sources are discovered
+and all their answers are read, it emits every $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$.
+\end{theorem}
+
+\begin{proof}
+Fix $\mu$. Call a delegated block $B'$ of $c$ \emph{claimed} if $\mu(B') \subseteq H_c$.
+Two claimed blocks of different composites are disjoint, as a shared pattern would map to
+a triple both claim. By (A2), the claimed blocks of one composite are disjoint or nested.
+The maximal claimed blocks, the \emph{regions}, are thus pairwise disjoint.
+
+\emph{Where duplicates arise.}
+Each base SteM stores a mapping at most once by (A1). The composite filter keeps only
+$\Phi_c(\ev{B'}{\dataf(c)})$, and by Assumption~\ref{as:disjoint} no two composites claim
+the same solution, so a virtual SteM also stores a mapping at most once. By (A2), the
+virtual SteM of $c$ is attached before any tuple of $c$ is built, so it acts as an
+ordinary input of the join. A composite $c$ is probed only if $M \cap B_c = \emptyset$,
+and a match sets all of $B_c$. A result thus takes a delegated block either wholly from one
+tuple of $c$ or not from $c$ at all. Outside the regions only base SteMs can answer $\mu$,
+as the composite filter drops unclaimed solutions. Within a region $R$ of $c$, a result of
+$\mu$ answers $R$ in one of three ways.
+\emph{Composite}: one tuple of $c$ for $R$.
+\emph{Base}: one base tuple per pattern of $R$.
+\emph{Mixed}: tuples of $c$ for smaller blocks inside $R$, together with base tuples.
+Once these choices are fixed for every region, every input of the result is built once,
+and the SteM join emits it at most once~\cite{raman2003using}. Duplicates of $\mu$ are
+therefore exactly the results that make a different choice in some region. The filters
+for a block, and pruning for a tuple of a block, depend only on the parts answering that
+block, so each region can be treated on its own.
+
+\emph{At most one choice per region.}
+Let $R$ be a region of $c$ and $r = r_c(\mu)$. By (A2), $r$ precedes every tuple of $c$,
+and every block of $c$ in $R$ is registered at $r$. A mixed result contains a tuple of $c$
+stored after $r$, and no single part covers $R$. As $R$ is claimed, (F1)--(F3) hold for
+$R$ and the result is discarded. Two cases decide between the other two.
+\begin{itemize}
+  \item Every base SteM $t \in R$ stores $\mu|_{\mathrm{var}(t)}$ before $r$. Then (F3)
+    fails for $R$ and for every block of $c$ inside it, so the base result survives. The
+    tuple of $c$ is pruned.
+  \item Otherwise, a base part of $R$ is never stored or is stored after $r$. The base
+    result is then never formed or discarded by (F1)--(F3). The tuple of $c$ is not
+    pruned.
+\end{itemize}
+At most one way of answering each region survives, so $\mu$ is emitted at most once.
+
+\emph{Completeness.} Let $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$ and let all sources be read.
+Composite data unfolds to base sources (Definition~\ref{def:composite}), so every base
+part of $\mu$ outside the regions is stored, and no filter applies there. In a region $R$
+of $c$, the first case yields the base result. In the second,
+$\mu|_R \in \Phi_c(\ev{R}{G^{\alpha}_{\Dd}}) = \Phi_c(\ev{R}{\dataf(c)})$ by
+Theorem~\ref{th:claim-delegation}, so $c$ answers $\mu|_R$, the composite filter keeps it,
+and it is not pruned.
+\end{proof}

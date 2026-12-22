@@ -33,17 +33,6 @@ an aggregating view over sources in $\Du$ which contains no data of its own.
   in base sources.
 \end{definition}
 
-In the case $\Dd_c = \{d\}$ with $d$ a base source, $\dataf(c) = \dataf(d)$. Then,
-$c$ is equivalent to $d$.
-
-\todo{Add this to after claim is defined} 
-and interchangeable when $c$ claims (Def.~\ref{def:claim}) nothing. 
-
-% as far as its data goes, $c$ \emph{is} $d$. A degenerate composite that claims nothing
-% (Definition~\ref{def:claim}) is interchangeable with $d$ under every definition below, so
-% in proofs we may treat a base source as a degenerate composite that claims nothing, and a
-% single document that does claim as a degenerate composite that does.
-
 
 Next we introduce \emph{claims}, which declare a subset of data the composite source
 aggregates over that matches a certain criterion. 
@@ -53,11 +42,6 @@ aggregates over that matches a certain criterion.
 A composite source $c$ may \emph{declare} a claim. A claim is a \emph{triple-wise}
 criterion $\sigma_c : \Tt \to \{0, 1\}$, an indicator function mapping triples to 
 claim membership.
-
-% i.e.\ $\sigma_c(G) = \{\, t \in G \mid \sigma_c(\{t\}) = \{t\} \,\}$, and $c$
-% \emph{claims} $\tau$ when $\sigma_c(\{\tau\}) = \{\tau\}$: the triples $\sigma_c$ selects
-% are to be taken from $c$ and from no other source. Write $\mathcal{C} \subseteq \Du$ for
-% the composite sources that declare.
 \end{definition}
 
 
@@ -69,26 +53,6 @@ Like the closed-world assumption, this does not state how the federation environ
 is. 
 Instead it fixes how we answer queries over it, which can be different than the actual
 data in the federation.
-
-% Like the closed-world assumption, this does not state how the federation environment
-% is; it fixes how we answer queries over it. The data need not satisfy it, and on the Web
-% it often does not. Definition~\ref{def:claim-semantics} makes the principle precise by
-% fixing the answer on any data, and the engine enforces that answer, which we discuss in
-% Section~\todo{?}
-
-% Where the data violate it, we answer over the largest part of
-% the data that satisfies it:
-% \[
-%   G^{\alpha}_A \;=\; \bigcup_{d \in A}
-%   \bigl\{\, t \in \dataf(d) \;\bigm|\; d \text{ claims } t
-%   \ \text{ or no } c \in \Dd \text{ claims } t \,\bigr\}.
-% \]
-
-% \begin{proposition}
-% Under Assumption~\ref{as:disjoint}, $G^{\alpha}_{\Dd}$ is obtained by removing from each
-% source exactly the triples Assumption~\ref{as:exclusive} forbids it to hold, and no
-% others.
-% \end{proposition}
 
 Claims indicate that a composite source is the only source for answers for triples that 
 match the claim indicator function. 
