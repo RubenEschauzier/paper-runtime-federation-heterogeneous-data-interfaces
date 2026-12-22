@@ -24,15 +24,18 @@ leave object and predicate-determined and mixed claims to future work and use su
 claims from here on.
 
 In RDF, which identifies both entities and sources by IRI, subject-determined claims are
-naturally expressed by namespaces. With $\mathrm{ns}(c)$ the namespace of the IRI of $c$,
+naturally expressed by namespaces. With $\mathrm{ns}(c)$ the set of IRIs that start with
+the IRI of $c$,
 \[
   \rho_c(t) = 1 \iff \mathrm{subj}(t) \in \mathrm{ns}(c),
 \]
-and a composite that declares claims its whole namespace, $\sigma_c = \rho_c$. A
-composite thus claims a prefix range of subject IRIs, such as all subjects starting with
-\url{http://example.org/}, and claims are subject-determined with $K_c = \mathrm{ns}(c)$.
-$\rho_c$ depends only on the identity of $c$,
-so the engine knows it as soon as it discovers $c$, whatever lies behind the frontier.
+and a composite that declares a claim always claims its whole namespace,
+ $\sigma_c = \rho_c$. Claims are
+thus subject-determined with $K_c = \mathrm{ns}(c)$. For example, the composite
+\url{http://example.org/} claims all subjects starting with that IRI.
+$\rho_c$ depends only on the identity of $c$, so the engine knows it as soon as it
+discovers $c$, whatever lies behind the frontier. How composites are advertised is out of
+scope.
 
 Assumption~\ref{as:disjoint} holds when no composite's namespace extends another's.
 Disjoint aggregation alone does not suffice, as a composite on
@@ -88,7 +91,9 @@ checks.
 % (Section~\ref{sec:routing}). 
 How early (ii) applies depends on the shape of $B'$.
 In a star on $?s$, the first pattern binds $?s$, and by (iii) the base plan needs
-no triple of $H_c$ for $B'$. In a chain $\{(?s,p,?x),(?x,q,?y)\}$, the first
+no triple of $H_c$ for $B'$.
+The engine may still retrieve these triples to discover links, but not join them.
+In a chain $\{(?s,p,?x),(?x,q,?y)\}$, the first
 pattern binds both subjects, so its matches with $\mu(?s), \mu(?x) \in K_c$ are
 filtered before the join. The second pattern binds only $?x$, so its matches with
 $\mu(?x) \in K_c$ must be kept. They may join a binding with $\mu(?s) \notin K_c$,

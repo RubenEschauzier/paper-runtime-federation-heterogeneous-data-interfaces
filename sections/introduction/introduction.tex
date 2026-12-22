@@ -1,15 +1,18 @@
 % Draft notes this version was written from: notes/introduction-draft-notes.tex
 \todo{Address readme table or other things}
 \todo{Expected reviewer attacks; make sure the paper answers each:
-(1)~Shallow theory: Theorem\todo{Insert here?} is a two-source adversary argument and the
-delegation theorem is short. Answer with the necessity result (todo in the monotonicity section)
-and a proof that the routing produces every solution exactly once.
-(4)~Modest average gains (1.2--2$\times$): lean on the free adoption (no slower result arrival
-without endpoints) and on the impossibility result, not on the numbers. (My own note):
-Will also lean on the strong scaling results (as performance of composites gets better with scale)
-and try to find if the non-improving queries delegate joins at all? Not all queries can benefit.
-(7)~Unfinished parts: related work, system section, results, and the planning section still describes
-the design before virtual composites.}
+(1.)Evaluate data that violates claims, including retractions, or rescope the paper to claim-complete federations.
+(2.)Specify the planner, the routing policy and the supported SPARQL fragment.
+(3.)Report total execution time and per-template results, and separate the gain on discovered endpoints from that on endpoints known upfront.
+(4.)Add a modern federation baseline, a latency sensitivity test and an experiment that varies when composites are discovered.
+(5.)Fix the motivating example or the claim instantiation so that they match.
+}
+
+\todo{
+  Address this:
+  (1.)
+}
+
 
 Queries over graph data are increasingly answered over federations whose members are not known 
 in advance.
@@ -21,7 +24,8 @@ Consumers discover these providers dynamically through data links, registries,
 or search, as seen in data spaces and data markets~\todo{cite}.
 AI agents add to this need, as grounding their responses and actions in current,
 attributable data often requires querying previously unseen sources.
-
+Without knowing the members in advance, federated engines can no longer 
+safely push joins down to the sources.
 
 As an example, consider the graph data that thousands of web shops publish as schema.org
 markup~\todo{cite Web Data Commons}, describing products, offers, and store reviews. When an
@@ -37,14 +41,14 @@ setting \emph{runtime federation}.
 
 
 Runtime federation breaks the source-selection optimizations that make federated query
-processing pay off~\cite{schwarte2011fedx,liu2024fedup,wang2025accio,boisteau2026fedivers}.
+processing pay off~\cite{schwarte2011fedx,aimonier2024fedup,wang2025accio,boisteau2026fedivers}.
 Rather than downloading raw data to execute joins locally, a federated engine sends a
 sub-query as a whole to a single source whenever only that source can match its patterns,
 running joins remotely so only results cross the network~\cite{schwarte2011fedx,stolpe2015logical}.
 Whether this delegation is correct depends on every \emph{other} source, as a single
 matching triple elsewhere can complete a join the delegated sub-query misses. A classical
 federation has fixed members and verifies this before execution using \textsf{ASK} queries,
-statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,liu2024fedup,boisteau2026fedivers}.
+statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,aimonier2024fedup,boisteau2026fedivers}.
 Even for solutions built only from triples in one region, such as statements about one
 manufacturer's products, the sources accessed so far do not in general determine whether
 one source returns exactly those solutions (Theorem~\ref{th:undetermined}).

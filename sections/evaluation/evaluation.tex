@@ -10,10 +10,16 @@ We compare three configurations of the same engine to isolate algorithmic differ
 \emph{Pattern-only} also sends single triple patterns to the composite sources it discovers,
 but executes all joins locally.
 \emph{Composite sources} extends pattern-only and delegates the sub-queries that claims allow (Section~\ref{sec:planning}).
-We use traversal-only as a strong baseline, as SteMs deliver the whole answer at least 1.9$\times$ sooner than
-Comunica's default join optimizer, the zero-knowledge heuristic~\cite{hartig2011zero}, on SolidBench. While on
-FedShop-discovery the default join does not complete 59 of 78 instances within the timeout.
+We use traversal-only as a strong baseline, as SteMs deliver the whole answer
+at least 1.9$\times$ sooner than Comunica's default join optimizer, the
+zero-knowledge heuristic~\cite{hartig2011zero}, which does not complete 59 of 78
+instances within the timeout on FedShop-discovery.
 
+As a federation baseline, we use \emph{FedX}~\cite{schwarte2011fedx}, 
+given all reachable endpoints upfront, an advantage our engine does not have.
+We exclude engines that rely on precomputed summaries, such as
+FedUP~\cite{aimonier2024fedup}, as these require all members to be known and
+summarized before execution, which runtime federation rules out.
 
 Every query instance runs once as warm-up and then 6 times, with a timeout of 180\,s. In addition,
 each HTTP request has a random delay between 70-90 ms. We do not include any caching,
@@ -40,10 +46,15 @@ total of 3.556.159 triples across all stores. This makes each store very small, 
 The Solid server, with the BGP-answering services, is limited to one core.
 
 \paragraph{FedShop-discovery}
-We use FedShop~\cite{dang2023fedshop} as a base. We then convert it into a hybrid federation and
-discovery benchmark based on the same data generator and query templates.
+FedShop~\cite{dang2023fedshop} simulates an e-commerce federation in which all endpoints are known upfront. We
+turn it into a hybrid federation and discovery benchmark by publishing the data of its generator as linked documents.
+The default scale has 1,961,914 triples over 1,484 stores: 20 shops, 20 review sites, 400 brands, 1,043 reviewers and a
+product taxonomy. The shops, review sites and brands also expose an endpoint. Engines know 10 shops and 10 review sites
+before query execution starts and must discover all other stores through links.
+We adapt the 12 query templates of FedShop to this setting and add 4 new ones, 3 of which join kinds of stores that the
+original templates do not combine, such as offers with reviews. This gives 78 query instances. 
+The documentation describes all changes.\footnote{\url{https://github.com/RubenEschauzier/FedShop/tree/master/experiments/bsbm/discovery}}
 The discoverable document server and Virtuoso endpoints share 2 cores, while the known endpoints get 2 cores.
-\todo{Explain here more}
 
 
 \subsection{Results on SolidBench and FedShop}
@@ -134,8 +145,8 @@ To compare against federation without discovery or claim semantics, we run the c
 FedX algorithm~\cite{schwarte2011fedx} in Comunica on FedShop. 
 FedX receives all \emph{reachable} endpoints upfront, but must still run its source selection
 phase to build a query plan. Table~\ref{tab:fedx-requests} shows that this phase sends many requests to the
-endpoints. For the instances with the most requests (median of 81k per execution over 440 endpoints),
-38 of the 39 instances time out, with a geometric mean slowdown of at least 17.9$\times$ compared to
+endpoints. For the instances with the most requests (median of 79k per execution over 440 endpoints),
+39 of the 40 instances time out, with a geometric mean slowdown of at least 17.8$\times$ compared to
 composite sources. This matches earlier results on
 FedShop~\cite{dang2023fedshop}. Claim semantics could also reduce the cost of source selection in FedX, which
 we leave to future work.
@@ -147,8 +158,8 @@ we leave to future work.
     \toprule
     FedX requests & Instances & Endpoints & Timed out & Slowdown \\
     \midrule
-    Few (2.2k)   & 39 & 23  & 1  & 2.5$\times$ \\
-    Many (81k)   & 39 & 440 & 38 & $\geq$17.9$\times$ \\
+    Few (2.2k)   & 38 & 23  & 0  & 2.4$\times$ \\
+    Many (79k)   & 40 & 440 & 39 & $\geq$17.8$\times$ \\
     \bottomrule
   \end{tabular}
   \caption{FedX on FedShop, grouped by median HTTP requests per execution. Slowdown is relative to

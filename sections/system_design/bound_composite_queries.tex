@@ -70,3 +70,12 @@ For interfaces that only accept (specific) sub-queries or BGPs, such as material
 and derived resources~\cite{van2024granular}, 
 we do not use bind joins or filter pushdown.
 Instead, we send the star and the star with its attached patterns as two separate BGPs.
+
+\paragraph{Interaction with discovery.} 
+We apply these optimizations only to delegated sub-queries, 
+not to the single triple patterns sent to composite sources.
+As triple pattern matches determine which links the engine discovers, restricting them would
+reduce the reachable sources. 
+The engine therefore always requests them in full, and sends delegated sub-queries in addition.
+Delegation thus reduces local join work and the time until answers arrive, 
+rather than the data retrieved for discovery.
