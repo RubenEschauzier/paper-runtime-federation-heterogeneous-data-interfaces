@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex build/main"] 1797978662.6573 "build/main.aux" "build/main.bbl" "build/main" 1797979055.49299 0
+["bibtex build/main"] 1798070548.56232 "build/main.aux" "build/main.bbl" "build/main" 1798070550.05941 0
   "./ACM-Reference-Format.bst" 1797953042.65652 84856 cdf46f74ac483d72585084276eb3e09d ""
   "./references/references.bib" 1797976130.46253 19397 39adc11d0184cdac1a805f02be0b5aa0 ""
-  "build/main.aux" 1797979055.17612 24886 61ef2b5ca95c50a9933e56937bb3d166 "pdflatex"
+  "build/main.aux" 1798070549.72809 24932 28aff1e9f2e6e69a1b3b6c74c9a14725 "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1797979054.18145 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1797979055.49317 0
+["pdflatex"] 1798070548.68199 "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" "build/main.pdf" "main" 1798070550.05957 0
   "/etc/texmf/web2c/texmf.cnf" 1776157125.05128 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ruben-eschauzier/projects/papers/federation-of-heterogeneous-data-interfaces/main.tex" 1797975886.07344 10119 efa96e10bc8e6d6dcc41f5d67656cdbd ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-4.enc" 1558214095 7693 0f2dce6d313c82989ec3a67fc24df2a0 ""
@@ -251,9 +251,9 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1776158142.32945 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1776158218 8215736 0d237488e1a468e7958fd6142b453959 ""
   "acmart.cls" 1797953042.65694 121737 e553f62fc9642f9010f9c29ba27de8d5 ""
-  "build/main.aux" 1797979055.17612 24886 61ef2b5ca95c50a9933e56937bb3d166 "pdflatex"
-  "build/main.bbl" 1797978662.78191 24892 9d8a738b016869bbe69b3ef82b6ac2a1 "bibtex build/main"
-  "build/main.out" 1797979055.17712 4007 4be67461e96d624c845ab4f1a5eee897 "pdflatex"
+  "build/main.aux" 1798070549.72809 24932 28aff1e9f2e6e69a1b3b6c74c9a14725 "pdflatex"
+  "build/main.bbl" 1798070548.67419 24892 9d8a738b016869bbe69b3ef82b6ac2a1 "bibtex build/main"
+  "build/main.out" 1798070549.72908 4229 be2d5cc4f2469f826dd27950efd8e875 "pdflatex"
   "figures/eddy-join-state.pdf" 1791811189.91724 18357 10a6d2758d4f2db87de07922955fd911 ""
   "figures/results/fedshop-full/headline-workload-fedshop-full.pdf" 1797891596.53351 37414 f02fb90bcb66b48cde3b87fa35027e62 ""
   "figures/results/fedshop-full/load-combined-fedshop-full.pdf" 1797891596.53435 8893 0fecf9d95c9e6f6c6248c7cbed2cd563 ""
@@ -263,7 +263,7 @@
   "figures/results/scaling/scaling-endpoints-vs-pattern-only.pdf" 1797891596.53597 10249 e90118891a743537a3e785d43804fb7b ""
   "figures/results/scaling/scaling-endpoints-vs-traversal-only.pdf" 1797891596.53675 10645 5af1cc6cee96251f6841f964e6a41963 ""
   "figures/results/scaling/scaling-legend.pdf" 1797347317.92219 6230 0b35c42deb194c1e207aefed2c3d41d5 ""
-  "figures/results/scaling/scaling-n-pods.pdf" 1797513142.86007 9951 9045c28235c0d2338b70f39b859d6034 ""
+  "figures/results/scaling/scaling-n-pods.pdf" 1798069252.36717 9950 087963328f6c8e006f7aac78cac59030 ""
   "figures/results/scaling/scaling-pod-size.pdf" 1797956484.58354 10138 7143126c683b4dfc2b88f7828d02e14f ""
   "figures/results/solidbench/headline-workload-solidbench.pdf" 1796829405.48267 33579 d24a0fd264ed48e8c4613ba3e837a6d8 ""
   "figures/results/solidbench/load-combined-solidbench.pdf" 1797585860.06863 9158 fd1ccf072885ad5a3c2e7f41b7ad0da2 ""
@@ -279,10 +279,10 @@
   "sections/claim_semantics/namespace_claims.tex" 1797978661.1917 6006 6f8c246d8525d0649a0165f13c7fce17 ""
   "sections/claim_semantics/query_delegation.tex" 1797433466.81287 5041 9d020efe01281b54770e92673278fec0 ""
   "sections/conclusion/conclusion.tex" 1797412826.03427 191 edc2d0e62b170d0372ffeffa4a1a2061 ""
-  "sections/evaluation/evaluation.tex" 1797977610.19014 17324 31b8614b392ffdfec329bcb00fcab10e ""
+  "sections/evaluation/evaluation.tex" 1798070546.92103 17100 5d2b3a23c5fcd1850f763429aa48100e ""
   "sections/federation_under_discovery/discovery_settings.tex" 1797857301.73155 11615 59777dbe8b8eaf148e86be64c1333868 ""
   "sections/federation_under_discovery/preliminaries.tex" 1796909713.67696 3264 af03ee4a7d572a673fe036be519c2087 ""
-  "sections/introduction/introduction.tex" 1797979053.95 10642 4d5bf57dc0a35677454d9bb72b95db86 ""
+  "sections/introduction/introduction.tex" 1798069885.90602 10642 4d5bf57dc0a35677454d9bb72b95db86 ""
   "sections/related_work/related_work.tex" 1797856816.12297 2521 d83d62bc4145b5fd3b5d7490fd454410 ""
   "sections/system_design//bound_composite_queries.tex" 1797976497.57362 4430 47b44aeafe1c56d823b5b8abf9b02ff1 ""
   "sections/system_design/adaptive_planning.tex" 1797891965.67037 22271 b2fc405a3bc057489ad5fa8cb0445b64 ""
