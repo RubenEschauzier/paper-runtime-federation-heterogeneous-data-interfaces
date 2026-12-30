@@ -24,9 +24,9 @@ each HTTP request has a random delay between 70-90 ms. We do not include any cac
 as to avoid confounding cache performance (hit rate, evictions, etc) with the performance attributes
 of our method.
 
-The benchmark data respects the claims, so claim semantics gives the standard answer
-and for every query instance that completes within the timeout, all configurations return the same answer. 
-Every speedup thus compares engines computing the same answer.
+Both benchmarks have complete claims except in Section~\ref{sec:invalidation}.
+With complete claims, claim semantics gives the standard answer and all configurations
+return the same answer for every instance that completes within the timeout.
 
 
 All experiments ran on virtual machines of the SLICES-BE testbed 
@@ -208,8 +208,8 @@ whole answer grows steadily from 1.42$\times$ at 25\% to 3.01$\times$ at 100\%
 At 0\% coverage, composite sources adds little overhead, as the median instance receives the whole answer only
 5\% later than with traversal-only. The average speedup in the figure at this point comes from delegating joins to
 the \emph{known} endpoints, and thus does not reflect a benefit during discovery.
-Composite sources is therefore worthwhile in hybrid federation as soon as some of the discovered data stores
-expose endpoints.
+At every nonzero coverage tested, composite sources improves geometric mean time to the whole answer
+over both baselines.
 
 \begin{figure*}[t]
   \centering
@@ -293,13 +293,14 @@ most trickling seeds at $\sigma \geq 1$.
 
 \subsection{Claimed Result Invalidation}
 \label{sec:invalidation}
-So far, the data respected the claims. We now relax Assumption~\ref{as:claim-complete} on FedShop-discovery, where a
-store states a conflicting label for 10\% or 50\% of the eligible products, which their brands claim. The engine retracts
-an answer that uses such a label by flagging it as invalid, also after delivery. This check was not enabled in the
-other experiments.
+We introduce incomplete claims on FedShop-discovery by having a store publish a conflicting
+label for 10\% or 50\% of the eligible products claimed by their brands. The engine flags
+answers using such labels as invalid, even after delivery (R5). This check was not enabled
+in the other experiments.
 
-Without the check, 0.08\% and 3.65\% of the answers that composite sources delivers are wrong, against 3.75\% and
-19.42\% for pattern-only. Claims thus already prevent most wrong answers. With the check, all wrong answers are
-flagged, which affects 3 and 13 of the 78 query instances, and the unflagged answers are exactly the correct ones. Answers delivered before the claim is known are flagged
+Without the check, 0.08\% and 3.65\% of answers from composite sources violate claim semantics,
+compared with 3.75\% and 19.42\% from pattern-only. With the check, the engine flags all violations,
+affecting 3 and 13 of the 78 query instances. The unflagged answers exactly match the answers under
+claim semantics. Violations delivered before the claim is known are flagged
 after a median of 253\,ms and 350\,ms. Conflicts have little effect on answer arrival, as the first 10\% of the answer
 arrives at most 10\% later and the whole answer at most 4\% later than without conflicts.
