@@ -1,33 +1,41 @@
-\paragraph{Authority on the Web of Data.}
-\todo{Probably shorten and rewrite this}
-Authoritative sources were introduced to prevent ontology hijacking in Web-scale
-reasoning, accepting statements about a term only from the document its IRI dereferences
-to~\cite{hogan2009authoritative}. Authority types carry this idea over to query evaluation
-on Linked Data~\cite{harth2012completeness}. They accept a triple according to the
-documents of its subject, predicate or object, and for completely answerable queries a
-bounded set of documents reachable from the query yields the same answers as the whole Web
-under the chosen authority. Claim semantics shares the central idea that only the
-authoritative source counts for the data it is authoritative for, and each atomic authority
-type is the special case in which every term in that position is claimed by its own
-document. We differ in three respects. First, authority types follow implicitly from
-dereferencing and are applied by the consumer to every pattern, whereas claims are declared
-by publishers and leave unclaimed data under the reference semantics. Second, authority
-types assume single documents that can only be dereferenced, and sources with query
-capabilities are left to future work. Those are the composite sources of this paper.
-Aggregation also makes patterns with an unbound subject answerable within a claimed
-namespace, which are not completely answerable under subject authority. Third, authority
-types determine which documents to retrieve, while we use authority to decide which sub-queries may be delegated during execution, and we
-characterise which results later discovery can invalidate (Section~\ref{sec:monotonicity}).
+\paragraph{Discovery-based Querying.}
+Link traversal discovers documents by following links while the query
+runs~\cite{hartig2009executing,hartig2012foundations}~\todo{Cite: SQUIN; Ladwig 2010; Umbrich 2014}.
+Later work retrieves fewer or more relevant documents
+first~\cite{hartig2016walking,taelman2023structural,taelman2024shapes,eschauzier2025revisiting}.
+Joins are executed at the client. Hybrid approaches combine live documents with local data or an
+endpoint~\todo{Cite: Hybrid SPARQL Queries; SIHJoin}, whereas we discover endpoints during execution
+and delegate joins to them.
 
+\paragraph{Federated Query Processing.}
+Federated engines~\cite{acosta2019federated} select sources and delegate sub-queries using
+probing queries~\cite{schwarte2011fedx}~\todo{Cite: Lusail} or precomputed
+metadata~\cite{saleem2014hibiscus,aimonier2024fedup}~\todo{Cite: DARQ; SPLENDID; SemaGrow; Odyssey;
+CostFed; MULDER}, also under replication~\todo{Cite: Fedra; DAW}. Relational federation similarly
+relies on sources described in advance~\cite{haas1997optimizing,wang2025accio}~\todo{Cite:
+Information Manifold}. Under discovery, a later source can invalidate such a decision, which claims
+prevent. Mutant query plans do resolve sources during execution through authoritative
+servers~\todo{Cite: Mutant query plans}, but this authority concerns which servers exist, not whose
+data count.
 
-In LTQP, SteMs-based join planning has already been used~\cite{hartig2016walking}, however in this paper
-it was used as a tool to decide what discovery paths to prioritize. Thus, its performance characteristics
-were unknown and it has not been used to dynamically integrate new SteMs operators.
+\paragraph{Query Interfaces.}
+Interfaces between documents and SPARQL endpoints divide work between client and server, from single
+triple patterns~\todo{Cite: TPF; brTPF} to star-shaped sub-queries~\todo{Cite: SPF; smart-KG;
+WiseKG}. Engines can also federate over a mix of interfaces~\cite{taelman2018comunica,cheng2020fedqpl}~\todo{Cite:
+Heling 2022}. Such interfaces can serve as composite sources, where claims determine when
+delegating to them is correct.
 
-\todo{Cite: Hybrid SPARQL queries: fresh vs. fast results"}
-\todo{Investigate P2P Query Processing}
-\todo{Cite the decentralized KG work of Hose's group (directly relevant; verify titles and venues
-before adding to the bib): (1)~Star Pattern Fragments (Aebeloe, Montoya, Hose), an interface
-answering star-shaped sub-queries, close to our star-first delegation; (2)~PIQNIC, ColChain and
-Lothbrok (Aebeloe, Montoya, Hose), decentralized peer-to-peer query processing over knowledge
-graphs, which covers the P2P item above.}
+\paragraph{Adaptive Query Processing.}
+Adaptive engines change plans during execution to correct poor estimates or react to source
+delays~\cite{avnur2000eddies,raman2003using,deshpande2004lifting,justen2024polar}~\todo{Cite: AQP
+survey; Tukwila}, also for SPARQL~\todo{Cite: ANAPSID; nLDE}. They adapt how known inputs are
+joined, while we add inputs that answer several patterns at once to a running plan.
+
+\paragraph{Authority, Trust and Completeness.}
+Prior work restricts which statements count by the document an IRI dereferences
+to~\cite{hogan2009authoritative,harth2012completeness}, by specifications of trusted
+sources~\cite{bogaerts2021subweb}, or by provenance and trust ratings~\todo{Cite: Named graphs; tSPARQL}.
+Completeness statements describe for which data a source is
+complete~\cite{motro1989integrity,levy1996complete,razniewski2011completeness,darari2013completeness}.
+Claims also change which data count, and we use them to decide which sub-queries can be delegated
+before discovery completes.

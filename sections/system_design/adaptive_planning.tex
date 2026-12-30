@@ -68,6 +68,19 @@ A partial result $p$ is a mapping over the variables of the patterns it covers, 
 carries a \emph{done mask} $M \subseteq B$ of these patterns which decides the routing behavior.
 The price is that intermediate results are recomputed rather than kept as state.
 
+\paragraph{Selecting sub-queries.}
+\todo{Draft}
+When a composite $c$ is discovered, the planner decides in five stages which sub-queries to delegate. It
+(1)~reads the namespace and interface of $c$ from its metadata and (2)~derives which sub-queries this interface can
+answer. Within each BGP, it (3)~enumerates the stars and two-pattern chains with constant predicates that
+$c$ can answer. As these may overlap, it (4)~assigns each pattern to at most one sub-query, taking stars
+before chains and larger sub-queries first, and extends the result with attached patterns
+(Section~\ref{sec:bound}). Finally, it (5)~sends the sub-queries, in full or bound to values
+(Section~\ref{sec:bound}), except those with a constant subject outside $K_c$, whose solutions $c$ cannot claim.
+
+The planner also requests the single patterns of the query from $c$, to join them with other sources and to
+discover links. If $c$ can answer all of them, the engine no longer retrieves the documents that $c$ aggregates.
+
 \subsubsection{Routing}
 \label{sec:routing}
 
@@ -84,6 +97,7 @@ it also probes the SteM of $c$ if
 \]
 A match from the base SteM sets $M \gets M \cup \{t\}$,
 while a match from $c$ sets $M \gets M \cup B_c$.
+A probe on $c$ checks all variables shared with $B_c$, as the base SteMs in $B_c$ are skipped.
 The tuples of $c$ themselves build into its SteM and route like any other tuple,
 starting with mask $B_c$.
 
@@ -103,6 +117,8 @@ the join order for $c$ is less adaptive.
 In return, each composite adds one lookup to an existing probe instead of copying tuples,
 and the routing table keeps at most $2^{|B|}$ entries regardless of how many composites exist.
 As with base SteMs, each delegated sub-query has one SteM, even when several sources answer it.
+The next SteM is chosen by lottery scheduling~\cite{avnur2000eddies} and the
+routing table is updated every 1,000 routed tuples. 
 
 % \paragraph{Enforcing Claim Semantics.}
 
@@ -150,8 +166,10 @@ As with base SteMs, each delegated sub-query has one SteM, even when several sou
 % thus differ on a composite only one of them joins, so each combination of disjoint
 % composites is produced exactly once.
 
-\todo{Proposition: the eddy emits every solution of $\ev{B}{G^{\alpha}_{\Dd}}$ exactly
-once.}
+A partial result thus branches only over which source answers the next pattern. Once we
+fix the source of every pattern, a single route remains, and the eddy runs an ordinary
+SteM join over the chosen SteMs, which emits each result once~\cite{raman2003using}. The
+same solution can therefore only be emitted twice through different sources.
 
 \subsubsection{Enforcing Subject-Claim Semantics}
 \label{sec:enforcing-claims}
@@ -169,224 +187,77 @@ the timestamp of a stored partial result $p$. Several composites may feed one vi
 registers its own claim, and these claims are disjoint by Assumption~\ref{as:disjoint}.
 The filters below rely on two properties of the engine.
 \begin{enumerate}
-  \item[(A1)] Each base SteM stores every mapping at most once.
+  \item[(A1)] Each SteM, base or virtual, stores every mapping at most once, and all
+    SteMs draw timestamps from the same counter.
   \item[(A2)] The claim of $c$ is registered before $c$ delivers any tuple. Blocks
     delegated to one composite are pairwise disjoint or nested, and are registered at
     the same time.
 \end{enumerate}
 
-
-\paragraph{Filtering partial results.}
-Let $B'$ be delegated to $c$, $p = p_1 \bowtie \dots \bowtie p_k$ be a partial
-result joined from stored parts $p_i$, and $r_c(p)$ the arrival timestamp of the claim
-relevant to $p$.
-The engine discards $p$ due to the claim of $c$ on $B'$ when
+\paragraph{Filter rules.}
+Let $B'$ be delegated to $c$, $p = p_1 \bowtie \dots \bowtie p_k$ a partial result joined
+from stored parts $p_i$, and $r_c(p)$ the registration timestamp of the claim relevant to $p$.
+The engine applies four rules.
 \begin{enumerate}
-  \item[(F1)] $p$ binds $\mathrm{subj}(B')$ and $p(\mathrm{subj}(B')) \subseteq K_c$,
-  \item[(F2)] no single composite part of $p$ covers $B'$, and
-  \item[(F3)] some part $p_i$ of $p$ that answers a pattern of $B'$ has
-    $\mathit{ts}(p_i) > r_c(p)$.
+  \item[(R1)] \emph{Build filter.} A base tuple for a pattern of $B'$ that binds
+    $\mathrm{subj}(B')$ within $K_c$ is not built if it arrives after $r_c$.
+  \item[(R2)] \emph{Probe filter.} A partial result $p$ is discarded when
+  \begin{enumerate}
+    \item[(F1)] $p$ binds $\mathrm{subj}(B')$ and $p(\mathrm{subj}(B')) \subseteq K_c$,
+    \item[(F2)] no single composite part of $p$ covers $B'$, and
+    \item[(F3)] some part $p_i$ of $p$ that answers a pattern of $B'$ has
+      $\mathit{ts}(p_i) > r_c(p)$.
+  \end{enumerate}
+  \item[(R3)] \emph{Claim filter.} A tuple of $c$ for $B'$ is kept only if it binds
+    $\mathrm{subj}(B')$ within $K_c$.
+  \item[(R4)] \emph{Pruning.} A tuple $p$ of $c$ for $B'$ is dropped when it is read if every
+    base SteM $t \in B'$ already stores $p|_{\mathrm{var}(t)}$ with a timestamp below $r_c(p)$.
 \end{enumerate}
-By Proposition~\ref{prop:claim-test}~(ii), (F1) holds exactly when every completion of
-$p$ is claimed by $c$.
-When the pattern of a base SteM binds all of $\mathrm{subj}(B')$, as in a star or the first
-pattern of a two-pattern chain (Section~\ref{sec:shapes}), we can filter out claimed
-tuples before they enter the \emph{build} phase.
-(F2) keeps results that take all of $B'$ from one tuple of $c$, for $B'$ or for a block
-of $c$ that contains $B'$. Parts of other composites never
-meet (F1), by Assumption~\ref{as:disjoint}.
-Finally, (F3) requires a part of $p$ for $B'$ stored after $c$ registered its claim.
-A mapping whose $B'$ parts were all stored before the claim thus stays with the base
-plan, and the tuple of $c$ for it is pruned.
+By Proposition~\ref{prop:claim-test}~(ii), (F1) holds exactly when every completion of $p$
+is claimed by $c$, and (R3) keeps exactly $\Phi_c(\ev{B'}{\dataf(c)})$.
+(R1) applies (R2) before a tuple is stored, which is possible for stars and the first
+pattern of a two-pattern chain (Section~\ref{sec:shapes}).
+(F2) keeps results that take all of $B'$ from one tuple of $c$.
+(F3) leaves solutions stored entirely before the claim to the base plan, and (R4) prunes the
+matching tuple of $c$.
 As (F1)--(F3) only become true as $p$ is extended, discarding $p$ early discards exactly
 the complete results that meet them.
 
-\paragraph{Filtering and pruning composite tuples.}
-A composite answers $B'$ with $\ev{B'}{\dataf(c)}$, which can
-hold solutions that $c$ does not claim.
-The engine keeps a tuple of $c$ for $B'$ only if it binds $\mathrm{subj}(B')$
-within $K_c$. By Proposition~\ref{prop:claim-test}~(ii), the tuples kept are
-$\Phi_c(\ev{B'}{\dataf(c)})$.
-
-Additionally, a tuple $p$ of $c$ for $B'$ is dropped when it is read if every base SteM
-$t \in B'$ already stores $p|_{\mathrm{var}(t)}$ with a timestamp below $r_c(p)$.
-These base tuples pass the filters of $c$ by (F3), so the base plan produces the solution of
-$p$ itself. 
-
-% By Proposition~\ref{prop:claim-test}~(ii), (F1) holds exactly when every completion of
-% $p$ lies in $\Phi_c$ on $B'$. By (i), a $p$ that binds a subject outside $K_c$ is never
-% discarded for $c$.
-% The conditions only become true as $p$ is extended, never false. Discarding $p$ as
-% soon as they hold therefore discards exactly the complete results that satisfy them, and
-% it saves the joins in between.
-% When the pattern of a base SteM binds all of $\mathrm{subj}(B')$, as in a star or the first
-% pattern of a two-pattern chain (Section~\ref{sec:shapes}), the test is made when a tuple
-% is stored. The tuple itself is the base part of (F2) and (F3), as it is stored after
-% $r_c$, so a tuple with its subjects in $K_c$ is dropped before it is indexed.
-% Otherwise, the eddy tests a partial result each time it leaves a SteM, as soon as it binds
-% $\mathrm{subj}(B')$.
-
-% (F2) exempts results that take $B'$ from a composite. We do not anchor a plan with
-% another anchored plan. A part supplied by a different claimant $c'$ never needs the filter
-% of $c$: its triples lie in $H_{c'}$, so by Assumption~\ref{as:disjoint} its subjects lie
-% outside $K_c$, and (F1) fails. The only composite parts that can meet (F1) are those of
-% $c$ itself, from another block delegated to $c$. A tuple of $c$ for a block containing
-% $B'$ covers $B'$ and is kept. A result that assembles $B'$ from several smaller blocks
-% of $c$, or from blocks of $c$ and base parts, duplicates the tuple of $c$ for $B'$ and is
-% discarded.
-
-% \paragraph{Filtering composite tuples.}
-% A composite answers $B'$ under the standard semantics, with $\ev{B'}{\dataf(c)}$. This can
-% hold solutions that $c$ does not claim, such as those over triples it copies from another
-% domain. The engine keeps a tuple of $c$ for $B'$ only if it binds $\mathrm{subj}(B')$
-% within $K_c$. By Proposition~\ref{prop:claim-test}~(ii), the tuples kept are
-% $\Phi_c(\ev{B'}{\dataf(c)})$.
-
-% \paragraph{Pruning composite tuples.}
-% Conversely, a tuple $p$ of $c$ for $B'$ is dropped when it is read if every base SteM
-% $t \in B'$ already stores $p|_{\mathrm{var}(t)}$ with a timestamp below $r_c(p)$.
-% These base tuples escaped the filters of $c$, so the base plan produces the solution of
-% $p$ itself. The check is complete when it is made, as a base tuple stored later has a
-% timestamp above $r_c(p)$.
-
-\paragraph{Correctness.}
-\todo{Further improve this and shorten the proof}
-A \emph{derivation} of a mapping $\mu$ of $B$ is a partition $\pi$ of $B$ into single
-patterns and delegated blocks, with one stored tuple per element of $\pi$ whose join is
-$\mu$. A derivation is \emph{discarded} if (F1)--(F3) hold for some delegated block or
-one of its tuples is pruned.
-
-\begin{lemma}[Routing]
-\label{lem:routing}
-Every derivation whose tuples are all stored and that is not discarded is emitted
-exactly once. A discarded derivation is not emitted.
-\end{lemma}
-
-\begin{proof}
-A probe matches only stored tuples older than the probing result, so a derivation can be
-emitted only along the route of its newest tuple. By (A2), a composite is attached to the
-base SteMs of its block before any of its tuples is timestamped. Every older tuple of the
-derivation is therefore reachable when the newest one is routed. Along this route, the
-routing table fixes the next SteM for each mask, and $\pi$ fixes which source at that SteM
-holds the next part, so the derivation is emitted once. The filters act on prefixes of the
-route and, as their conditions only become true under extension, discard a prefix
-exactly when they discard the derivation.
-\end{proof}
-
 \begin{theorem}[Exactly once]
 \label{th:exactly-once}
-Under Assumptions~\ref{as:skolem} and~\ref{as:disjoint}, subject-determined claims, and
-(A1) and (A2), the engine emits every mapping at most once. If all sources are discovered
-and all their answers are read, it emits every $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$.
+Under Assumptions~\ref{as:skolem}, \ref{as:disjoint} and~\ref{as:claim-complete},
+subject-determined claims, and (A1) and (A2), the engine emits every mapping at most once.
+If all sources are discovered and all their answers are read, the emitted mappings are
+exactly $\ev{B}{G^{\alpha}_{\Dd}}$.
 \end{theorem}
 
 \begin{proof}
-Fix $\mu$. Call a delegated block $B'$ of $c$ \emph{claimed} if $\mu(B') \subseteq H_c$.
-Two claimed blocks of different composites are disjoint, as a shared pattern would map to
-a triple both claim. By (A2), the claimed blocks of one composite are disjoint or nested.
-The maximal claimed blocks, the \emph{regions}, are thus pairwise disjoint. Conditions
-(F1)--(F3) for a block, and pruning for a tuple of a block, depend only on the parts of a
-derivation that answer that block. Hence the derivations of $\mu$ that are not discarded
-are exactly the combinations of a surviving choice per region with the parts outside the
-regions.
+Let $\mu$ be a solution of $B$. By (R3), a composite only answers blocks whose part of $\mu$ it
+claims. Let $B'$ be a maximal such block, claimed by $c$. No other composite answers a pattern
+of $B'$, as both would claim the same triple (Assumption~\ref{as:disjoint}), and any other block of
+$c$ that overlaps $B'$ lies inside it (A2). Maximal blocks are thus disjoint, and we consider
+each separately. A result answers $B'$ either with one tuple of $c$, with only base tuples, or
+with a mix that includes a tuple of $c$ for a smaller block. The base tuples of $\mu|_{B'}$ are
+either all stored before $r_c$ or not, which leaves two cases.
 
-\emph{Outside the regions.} A composite part covering a pattern outside the regions would
-come from an unclaimed block, which the composite filter excludes. Only base parts remain, and (A1)
-makes them unique.
+\emph{All are stored before $r_c$.} (R4) prunes every matching tuple of $c$, for $B'$ and for
+smaller blocks. Only the base tuples remain, and they are kept as (F3) does not hold.
 
-\emph{Within a region} $R$ of $c$, let $r = r_c(\mu)$. By (A2), $r$ precedes every tuple of
-$c$, and every block of $c$ in $R$ is registered at $r$. A derivation of $\mu|_R$ is one of
-three kinds.
-\emph{Mixed}: it assembles $R$ from several parts, at least one from $c$. That part was
-stored after $r$, and no single part covers $R$, so (F1)--(F3) hold for $R$ and it is
-discarded.
-\emph{Composite}: one tuple of $c$ for $R$.
-\emph{Base}: one base part per pattern of $R$, unique by (A1). Two cases decide between
-the last two.
-\begin{itemize}
-  \item Every base SteM $t \in R$ stores $\mu|_{\mathrm{var}(t)}$ before $r$. Then (F3)
-    fails for $R$ and for every block of $c$ inside it, so the base derivation survives.
-    The tuple of $c$ is pruned.
-  \item Otherwise, a base part of $R$ is never stored or is stored after $r$, so the base
-    derivation does not exist or is discarded by (F1)--(F3). The tuple of $c$ is not pruned.
-\end{itemize}
-At most one derivation of $\mu|_R$ survives, so at most one derivation of $\mu$ survives.
-By Lemma~\ref{lem:routing}, $\mu$ is emitted at most once.
+\emph{Some are not.} A base tuple that arrives after $r_c$ is not built (R1) or its
+results are discarded (R2), and without it the base plan has no answer. A mix is discarded by
+(R2), as tuples of $c$ are stored after $r_c$. Only the tuple of $c$ for $B'$ remains. It is not
+pruned, and $c$ supplies it once read (Theorem~\ref{th:claim-delegation}).
 
-For completeness, let $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$. Composite data unfolds to base
-sources (Definition~\ref{def:composite}), so once discovery is complete every base SteM
-stores the parts of $\mu$ outside the regions, and none of them is discarded, as no block
-there is claimed. In a region $R$ of $c$, the first case yields the base derivation. In the
-second, $\mu|_R \in \Phi_c(\ev{R}{G^{\alpha}_{\Dd}})$, which equals
-$\Phi_c(\ev{R}{\dataf(c)})$ by Theorem~\ref{th:claim-delegation}. Then $c$ answers $\mu|_R$, the composite filter keeps it, and it is not pruned. One derivation of $\mu$ survives, and
-Lemma~\ref{lem:routing} emits it.
+Exactly one way to answer each block thus remains. All other patterns are only answered by
+base SteMs, where no filter applies. These also hold the answers of composites to single patterns, so
+triples in documents that are only reachable through a composite are not missed. By Section~\ref{sec:routing}, $\mu$ is then emitted at most
+once, and exactly once when all sources are read. Every emitted solution uses only triples
+of $G_{\Dd}$, which equals $G^{\alpha}_{\Dd}$ by Assumption~\ref{as:claim-complete}, so no
+other mapping is emitted.
 \end{proof}
 
-\todo{Mention how we determine these filter clauses}
-
-% ---------------------------------------------------------------------------
-% DRAFT: correctness via the single deviation from SteM joins
-% ---------------------------------------------------------------------------
-\paragraph{Correctness (draft).}
-A SteM join emits every result exactly once if every input tuple is built
-once~\cite{raman2003using}. Composites break this assumption, as a solution of a delegated
-block can enter twice, once from $c$ and once from the base SteMs of its patterns. We show
-that the filters keep exactly one of the two. Their conditions only become true as a
-partial result is extended, so discarding a partial result discards exactly the results
-that complete it.
-
-\begin{theorem}[Exactly once]
-\label{th:exactly-once-draft}
-Under Assumptions~\ref{as:skolem} and~\ref{as:disjoint}, subject-determined claims, and
-(A1) and (A2), the engine emits every mapping at most once. If all sources are discovered
-and all their answers are read, it emits every $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$.
-\end{theorem}
-
-\begin{proof}
-Fix $\mu$. Call a delegated block $B'$ of $c$ \emph{claimed} if $\mu(B') \subseteq H_c$.
-Two claimed blocks of different composites are disjoint, as a shared pattern would map to
-a triple both claim. By (A2), the claimed blocks of one composite are disjoint or nested.
-The maximal claimed blocks, the \emph{regions}, are thus pairwise disjoint.
-
-\emph{Where duplicates arise.}
-Each base SteM stores a mapping at most once by (A1). The composite filter keeps only
-$\Phi_c(\ev{B'}{\dataf(c)})$, and by Assumption~\ref{as:disjoint} no two composites claim
-the same solution, so a virtual SteM also stores a mapping at most once. By (A2), the
-virtual SteM of $c$ is attached before any tuple of $c$ is built, so it acts as an
-ordinary input of the join. A composite $c$ is probed only if $M \cap B_c = \emptyset$,
-and a match sets all of $B_c$. A result thus takes a delegated block either wholly from one
-tuple of $c$ or not from $c$ at all. Outside the regions only base SteMs can answer $\mu$,
-as the composite filter drops unclaimed solutions. Within a region $R$ of $c$, a result of
-$\mu$ answers $R$ in one of three ways.
-\emph{Composite}: one tuple of $c$ for $R$.
-\emph{Base}: one base tuple per pattern of $R$.
-\emph{Mixed}: tuples of $c$ for smaller blocks inside $R$, together with base tuples.
-Once these choices are fixed for every region, every input of the result is built once,
-and the SteM join emits it at most once~\cite{raman2003using}. Duplicates of $\mu$ are
-therefore exactly the results that make a different choice in some region. The filters
-for a block, and pruning for a tuple of a block, depend only on the parts answering that
-block, so each region can be treated on its own.
-
-\emph{At most one choice per region.}
-Let $R$ be a region of $c$ and $r = r_c(\mu)$. By (A2), $r$ precedes every tuple of $c$,
-and every block of $c$ in $R$ is registered at $r$. A mixed result contains a tuple of $c$
-stored after $r$, and no single part covers $R$. As $R$ is claimed, (F1)--(F3) hold for
-$R$ and the result is discarded. Two cases decide between the other two.
-\begin{itemize}
-  \item Every base SteM $t \in R$ stores $\mu|_{\mathrm{var}(t)}$ before $r$. Then (F3)
-    fails for $R$ and for every block of $c$ inside it, so the base result survives. The
-    tuple of $c$ is pruned.
-  \item Otherwise, a base part of $R$ is never stored or is stored after $r$. The base
-    result is then never formed or discarded by (F1)--(F3). The tuple of $c$ is not
-    pruned.
-\end{itemize}
-At most one way of answering each region survives, so $\mu$ is emitted at most once.
-
-\emph{Completeness.} Let $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$ and let all sources be read.
-Composite data unfolds to base sources (Definition~\ref{def:composite}), so every base
-part of $\mu$ outside the regions is stored, and no filter applies there. In a region $R$
-of $c$, the first case yields the base result. In the second,
-$\mu|_R \in \Phi_c(\ev{R}{G^{\alpha}_{\Dd}}) = \Phi_c(\ev{R}{\dataf(c)})$ by
-Theorem~\ref{th:claim-delegation}, so $c$ answers $\mu|_R$, the composite filter keeps it,
-and it is not pruned.
-\end{proof}
+Assumption~\ref{as:claim-complete} can be relaxed if the engine retracts answers
+(Section~\ref{sec:monotonicity}). Every correct solution is still emitted exactly once, but
+the engine may also emit solutions with a claimed triple that its claimant does not hold.
+Retracting these once the claimant's answers are read leaves exactly
+$\ev{B}{G^{\alpha}_{\Dd}}$. Section~\ref{sec:invalidation} evaluates this on conflicting data.

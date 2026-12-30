@@ -72,6 +72,9 @@ we do not use bind joins or filter pushdown.
 Instead, we send the star and the star with its attached patterns as two separate BGPs.
 
 \paragraph{Interaction with discovery.} 
+\todo{Check this paragraph, it does not match the engine used for FedShop. When a sub-query is delegated to $c$, that
+engine leaves the triples it claims out of the single-pattern requests, and extracts links from the answers to the
+sub-query instead. Links in claimed triples that are not part of a sub-query solution are then not followed.}
 We apply these optimizations only to delegated sub-queries, 
 not to the single triple patterns sent to composite sources.
 As triple pattern matches determine which links the engine discovers, restricting them would

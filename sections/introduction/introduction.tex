@@ -1,19 +1,3 @@
-% Draft notes this version was written from: notes/introduction-draft-notes.tex
-\todo{Address readme table or other things}
-\todo{Expected reviewer attacks; make sure the paper answers each:
-(1.)Evaluate data that violates claims, including retractions, or rescope the paper to claim-complete federations.
-(2.)Specify the planner, the routing policy and the supported SPARQL fragment.
-(3.)Report total execution time and per-template results, and separate the gain on discovered endpoints from that on endpoints known upfront.
-(4.)Add a modern federation baseline, a latency sensitivity test and an experiment that varies when composites are discovered.
-(5.)Fix the motivating example or the claim instantiation so that they match.
-}
-
-\todo{
-  Address this:
-  (1.)
-}
-
-
 Queries over graph data are increasingly answered over federations whose members are not known 
 in advance.
 In these settings, data providers retain their raw data and instead publish derived artifacts,
@@ -103,9 +87,9 @@ When no source makes a claim, claim semantics coincides with standard semantics.
 database perspective, claims act as a horizontal partitioning of the data that sources
 declare themselves and the engine discovers during execution, without a global catalogue.
 
-
 Although we present our results for RDF, they hold for conjunctive queries over any
-federation whose sources can be addressed. Under claim semantics, the claimant
+federation of graph data whose sources can be addressed.
+Under claim semantics, the claimant
 returns exactly the solutions of a conjunctive sub-query built entirely from
 triples in its claim, after filtering its answer to that region. The engine can establish this
 as soon as it learns the claim, without downloading the claimant's data
@@ -138,23 +122,23 @@ Instead, we build on State Modules (SteMs)~\cite{raman2003using}, which keep one
 per input, allowing a newly discovered composite source to simply become a new input to
 the adaptive routing machinery. Figure~\ref{fig:overview} gives an overview of our approach.
 
-
-\todo{After paper is complete look at this again if its correct}
 \noindent In summary, we make the following contributions:
 \begin{itemize}
   \item We formalize runtime federation and show that under standard semantics, an engine
     cannot in general verify a delegation during discovery (Section~\ref{sec:authority}).
-  \item We introduce claim semantics and prove that delegation to a claimant is correct under
-    incomplete discovery. We show that any semantics guaranteeing such delegation must give up
-    monotonicity, and that claim semantics retains the most answers among them. We instantiate
-    claims by subject namespaces (Section~\ref{sec:claim-semantics}).
+    We then introduce claim semantics and prove this allows correct delegation under
+    incomplete discovery. We show that any semantics guaranteeing such delegation and preserving
+    the standard answer when nothing is claimed must give up monotonicity, 
+    and that claim semantics retains the most answers among them.
+    We instantiateclaims by subject namespaces (Section~\ref{sec:claim-semantics}).
   \item We integrate composite sources discovered at runtime into a running SteM-based plan
     without changing its routing table, prove that every solution is produced exactly once,
     and extend delegated sub-queries with selective attached patterns (Section~\ref{sec:system}).
   \item We implement our approach in the open-source engine Comunica~\cite{taelman2018comunica}
     and evaluate it on SolidBench~\cite{taelman2023structural} and a runtime-federation version
-    of FedShop~\cite{dang2023fedshop}. On FedShop, it delivers the complete answer with a
-    geometric mean speedup of 1.64$\times$ over delegating only single triple patterns, and at
-    least 3.01$\times$ over an engine that uses no discovered endpoints.
+    of FedShop~\cite{dang2023fedshop}. On FedShop, it delivers the first 10\% of the answer
+    1.96$\times$ and the complete answer 1.58$\times$ sooner (geometric mean) than delegating only single
+    triple patterns, and the complete answer at least 3.00$\times$ sooner than an engine that uses no
+    discovered endpoints.
 \end{itemize}
 

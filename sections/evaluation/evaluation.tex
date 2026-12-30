@@ -10,7 +10,7 @@ but executes all joins locally.
 \emph{Composite sources} extends pattern-only and delegates the sub-queries that claims allow (Section~\ref{sec:planning}).
 We use traversal-only as a strong baseline, as SteMs deliver the whole answer
 at least 1.9$\times$ sooner than Comunica's default join optimizer, the
-zero-knowledge heuristic~\cite{hartig2011zero}, which does not complete 59 of 78
+zero-knowledge heuristic~\cite{hartig2011zero}, which does not complete 60 of 78
 instances within the timeout on FedShop-discovery.
 
 As a federation baseline, we use \emph{FedX}~\cite{schwarte2011fedx}, 
@@ -116,35 +116,40 @@ them as a fraction of the total time of pattern-only. We aggregate these fractio
 Answers that never arrive count as arriving at the timeout, so speedups over a configuration that times out
 are lower bounds.
 
+\todo{Make this less enumeration of numbersy}
 On both benchmarks, composite sources delivers the answer sooner than pattern-only, modestly on SolidBench
 (Figure~\ref{fig:solidbench-headline}) and clearly on FedShop (Figure~\ref{fig:fedshop-headline}).
-The whole answer arrives 1.14$\times$ sooner on SolidBench and 1.64$\times$ on FedShop, and at least
-1.95$\times$ and 3.01$\times$ sooner than with traversal-only.
+The whole answer arrives 1.14$\times$ sooner on SolidBench and 1.58$\times$ on FedShop, and at least
+1.95$\times$ and 3.00$\times$ sooner than with traversal-only.
+Early answers gain the most on FedShop, where the first 10\% arrives 1.96$\times$ and half of the answer 1.91$\times$
+sooner than with pattern-only.
 Pushing down single patterns already improves arrival times considerably over traversal-only. This is
 partially explained by the number of HTTP requests. Compared to traversal-only, pattern-only sends at least
-4.3$\times$ fewer requests on FedShop and 2.7$\times$ fewer on SolidBench, and composite sources at least
-3.5$\times$ and 2.5$\times$ fewer.
+3.9$\times$ fewer requests on FedShop and 2.7$\times$ fewer on SolidBench, and composite sources at least
+3.2$\times$ and 2.5$\times$ fewer.
 
 Figure~\ref{fig:time-classes} groups the instances by the time pattern-only takes to the complete answer.
-On FedShop, the gain comes from the queries that take longer than a second, while shorter queries do not
-benefit. Of the 48 instances that take 10\,s or more, 43 gain more than 10\% and none gets slower.
+On FedShop, the gain comes from the queries that take longer than a second, while the 16 shorter instances
+get slightly slower (0.90$\times$). Of the 47 instances that take 10\,s or more, 42 gain more than 10\%, while 3 get slower, by at most 18\%.
+The clearest exception is the template that retrieves all other products of a brand with their offers, whose
+five instances reach only 0.32--0.44$\times$ the arrival rate of pattern-only.
 On SolidBench, 51 of the 62 instances take less than a second, which leaves little room for
 join delegation to help and partially explains the small average gain.
 
 Figure~\ref{fig:load} shows the server-side cost. On FedShop, composite sources puts a higher average load
-on the servers than pattern-only (1.19$\times$), as it does a similar amount of work in less time. Its total
-CPU time is similar (0.96$\times$), while traversal-only uses 3.0$\times$ as much because its queries run
+on the servers than pattern-only (1.23$\times$), as it does the same amount of work in less time. Its total
+CPU time is equal (1.00$\times$), while traversal-only uses 3.6$\times$ as much because its queries run
 longer. On SolidBench, composite sources uses 1.16$\times$ the CPU time of pattern-only.
 
 Overall, delegating joins to composite sources strongly benefits the queries suited to it, with answers
-arriving up to 18$\times$ sooner, at the price of a slightly higher server load.
+arriving up to 21$\times$ sooner, at the price of a slightly higher server load.
 
 To compare against federation without discovery or claim semantics, we run the classical 
 FedX algorithm~\cite{schwarte2011fedx} in Comunica on FedShop. 
 FedX receives all \emph{reachable} endpoints upfront, but must still run its source selection
 phase to build a query plan. Table~\ref{tab:fedx-requests} shows that this phase sends many requests to the
-endpoints. For the instances with the most requests (median of 79k per execution over 440 endpoints),
-39 of the 40 instances time out, with a geometric mean slowdown of at least 17.8$\times$ compared to
+endpoints. For the instances with the most requests (median of 78k per execution over 440 endpoints),
+39 of the 40 instances time out, with a geometric mean slowdown of at least 19.6$\times$ compared to
 composite sources. This matches earlier results on
 FedShop~\cite{dang2023fedshop}. Claim semantics could also reduce the cost of source selection in FedX, which
 we leave to future work.
@@ -157,7 +162,7 @@ we leave to future work.
     FedX requests & Instances & Endpoints & Timed out & Slowdown \\
     \midrule
     Few (2.2k)   & 38 & 23  & 0  & 2.4$\times$ \\
-    Many (79k)   & 40 & 440 & 39 & $\geq$17.8$\times$ \\
+    Many (78k)   & 40 & 440 & 39 & $\geq$19.6$\times$ \\
     \bottomrule
   \end{tabular}
   \caption{FedX on FedShop, grouped by median HTTP requests per execution. Slowdown is relative to
@@ -287,3 +292,14 @@ most trickling seeds at $\sigma \geq 1$.
 \end{figure}
 
 \subsection{Claimed Result Invalidation}
+\label{sec:invalidation}
+So far, the data respected the claims. We now relax Assumption~\ref{as:claim-complete} on FedShop-discovery, where a
+store states a conflicting label for 10\% or 50\% of the eligible products, which their brands claim. The engine retracts
+an answer that uses such a label by flagging it as invalid, also after delivery. This check was not enabled in the
+other experiments.
+
+Without the check, 0.08\% and 3.65\% of the answers that composite sources delivers are wrong, against 3.75\% and
+19.42\% for pattern-only. Claims thus already prevent most wrong answers. With the check, all wrong answers are
+flagged, which affects 3 and 13 of the 78 query instances, and the unflagged answers are exactly the correct ones. Answers delivered before the claim is known are flagged
+after a median of 253\,ms and 350\,ms. Conflicts have little effect on answer arrival, as the first 10\% of the answer
+arrives at most 10\% later and the whole answer at most 4\% later than without conflicts.
