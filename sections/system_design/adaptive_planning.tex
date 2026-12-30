@@ -173,13 +173,9 @@ same solution can therefore only be emitted twice through different sources.
 
 \subsubsection{Enforcing Subject-Claim Semantics}
 \label{sec:enforcing-claims}
-A delegated $B' \subseteq B$ is answered twice. The base SteMs of $B'$ still
-receive every triple the base plan reads, and the composites of $B'$ supply
-$\Phi_c(\ev{B'}{\dataf(c)})$. By Theorem~\ref{th:claim-delegation} both produce the
-claimed solutions of $B'$, so each must be produced by exactly one of them. 
-
-Correctness requires the join execution to \emph{filter} tuples so that only one of
-the two produces each answer. The filter for $c$ takes effect when the engine
+The base plan and a composite $c$ may both produce the same solution of a delegated
+$B' \subseteq B$. The base plan may also use triples that $c$ claims but lacks.
+To avoid duplicates, the filter for $c$ takes effect when the engine
 \emph{registers} its claim, i.e.\ when it attaches the virtual SteM of $c$ to the SteMs
 of $B'$. Registration draws a timestamp $r_c$ from the counter that already timestamps
 stored tuples in SteM-based joins~\cite{raman2003using}. We write $\mathit{ts}(p)$ for
@@ -188,16 +184,17 @@ registers its own claim, and these claims are disjoint by Assumption~\ref{as:dis
 The filters below rely on two properties of the engine.
 \begin{enumerate}
   \item[(A1)] Each SteM, base or virtual, stores every mapping at most once, and all
-    SteMs draw timestamps from the same counter.
-  \item[(A2)] The claim of $c$ is registered before $c$ delivers any tuple. Blocks
-    delegated to one composite are pairwise disjoint or nested, and are registered at
-    the same time.
+    SteMs draw timestamps from the same counter. Partial results retain the timestamps
+    of their stored parts throughout routing.
+  \item[(A2)] Before $c$ delivers any tuple, the engine registers its claim and all
+    delegated blocks atomically with respect to tuple processing. These blocks are
+    pairwise disjoint or nested and share one registration timestamp.
 \end{enumerate}
 
 \paragraph{Filter rules.}
 Let $B'$ be delegated to $c$, $p = p_1 \bowtie \dots \bowtie p_k$ a partial result joined
 from stored parts $p_i$, and $r_c(p)$ the registration timestamp of the claim relevant to $p$.
-The engine applies four rules.
+The engine applies five rules.
 \begin{enumerate}
   \item[(R1)] \emph{Build filter.} A base tuple for a pattern of $B'$ that binds
     $\mathrm{subj}(B')$ within $K_c$ is not built if it arrives after $r_c$.
@@ -212,6 +209,10 @@ The engine applies four rules.
     $\mathrm{subj}(B')$ within $K_c$.
   \item[(R4)] \emph{Pruning.} A tuple $p$ of $c$ for $B'$ is dropped when it is read if every
     base SteM $t \in B'$ already stores $p|_{\mathrm{var}(t)}$ with a timestamp below $r_c(p)$.
+  \item[(R5)] \emph{Invalidation.} For each $\tau \in \mu(B)$ claimed by a reachable
+    composite, check whether its claimant holds $\tau$. Invalidate $\mu$ if any check
+    establishes absence. Apply this rule both to earlier answers when a claim arrives
+    and to new answers under known claims.
 \end{enumerate}
 By Proposition~\ref{prop:claim-test}~(ii), (F1) holds exactly when every completion of $p$
 is claimed by $c$, and (R3) keeps exactly $\Phi_c(\ev{B'}{\dataf(c)})$.
@@ -220,19 +221,22 @@ pattern of a two-pattern chain (Section~\ref{sec:shapes}).
 (F2) keeps results that take all of $B'$ from one tuple of $c$.
 (F3) leaves solutions stored entirely before the claim to the base plan, and (R4) prunes the
 matching tuple of $c$.
-As (F1)--(F3) only become true as $p$ is extended, discarding $p$ early discards exactly
-the complete results that meet them.
+For (R5), the engine can check $\tau$ against the claimant's complete answer to the
+corresponding single pattern or ask for $\tau$ directly. Absence from a join result
+alone does not establish that $\tau$ is missing.
 
 \begin{theorem}[Exactly once]
 \label{th:exactly-once}
-Under Assumptions~\ref{as:skolem}, \ref{as:disjoint} and~\ref{as:claim-complete},
-subject-determined claims, and (A1) and (A2), the engine emits every mapping at most once.
-If all sources are discovered and all their answers are read, the emitted mappings are
-exactly $\ev{B}{G^{\alpha}_{\Dd}}$.
+Under Assumptions~\ref{as:skolem} and~\ref{as:disjoint}, subject-determined claims,
+and (A1)--(A2), the engine emits each solution of $\ev{B}{G^{\alpha}_{\Dd}}$ at most once.
+Once all reachable sources are discovered, their answers read and (R5) checks complete,
+each such solution has been emitted exactly once and only these solutions remain valid.
 \end{theorem}
 
 \begin{proof}
-Let $\mu$ be a solution of $B$. By (R3), a composite only answers blocks whose part of $\mu$ it
+Let $\mu \in \ev{B}{G^{\alpha}_{\Dd}}$. Every claimed triple of $\mu(B)$ is held by
+its claimant (Lemma~\ref{lem:exclusive}), so (R5) never invalidates $\mu$.
+By (R3), a composite only answers blocks whose part of $\mu$ it
 claims. Let $B'$ be a maximal such block, claimed by $c$. No other composite answers a pattern
 of $B'$, as both would claim the same triple (Assumption~\ref{as:disjoint}), and any other block of
 $c$ that overlaps $B'$ lies inside it (A2). Maximal blocks are thus disjoint, and we consider
@@ -248,16 +252,14 @@ results are discarded (R2), and without it the base plan has no answer. A mix is
 (R2), as tuples of $c$ are stored after $r_c$. Only the tuple of $c$ for $B'$ remains. It is not
 pruned, and $c$ supplies it once read (Theorem~\ref{th:claim-delegation}).
 
-Exactly one way to answer each block thus remains. All other patterns are only answered by
-base SteMs, where no filter applies. These also hold the answers of composites to single patterns, so
-triples in documents that are only reachable through a composite are not missed. By Section~\ref{sec:routing}, $\mu$ is then emitted at most
-once, and exactly once when all sources are read. Every emitted solution uses only triples
-of $G_{\Dd}$, which equals $G^{\alpha}_{\Dd}$ by Assumption~\ref{as:claim-complete}, so no
-other mapping is emitted.
-\end{proof}
+Exactly one way to answer each block thus remains. For all remaining patterns the
+base SteMs receive the required matches, including single-pattern answers from
+composites. No filter suppresses these matches for $\mu$. By Section~\ref{sec:routing},
+$\mu$ is emitted at most once, and exactly once when all answers are read.
 
-Assumption~\ref{as:claim-complete} can be relaxed if the engine retracts answers
-(Section~\ref{sec:monotonicity}). Every correct solution is still emitted exactly once, but
-the engine may also emit solutions with a claimed triple that its claimant does not hold.
-Retracting these once the claimant's answers are read leaves exactly
-$\ev{B}{G^{\alpha}_{\Dd}}$. Section~\ref{sec:invalidation} evaluates this on conflicting data.
+Every emitted mapping $\nu$ uses only triples of $G_{\Dd}$. If
+$\nu \notin \ev{B}{G^{\alpha}_{\Dd}}$, some $\tau \in \nu(B)$ lies outside
+$G^{\alpha}_{\Dd}$ by~\eqref{eq:bgp-match}. By~\eqref{eq:admitted}, a reachable
+composite claims $\tau$ but does not hold it. Whether the claim or $\nu$ arrives
+first, (R5) therefore invalidates $\nu$.
+\end{proof}
