@@ -1,14 +1,16 @@
 % Original notes: Future work: Optimization of rules and heuristics in the system. Allow triples to be claimed by multiple composite sources,
 % which would require source selection on all claimants of the triple
-When the members of a federation are only discovered during execution, an engine cannot in general verify that
-delegating a join to a source is correct.
-We introduced claim semantics, under which a source that aggregates the data of others can claim a region of the data,
-so that the engine can delegate sub-queries over that region as soon as it learns the claim, at the price of
-possibly retracting earlier answers.
-Our implementation adds these sources to a running SteM-based plan and, on FedShop-discovery, delivers the complete
-answer 1.58$\times$ sooner than delegating only single triple patterns, and at least 3.00$\times$ sooner than using no
-discovered endpoints.
-Future work can optimize the rules and heuristics that decide which sub-queries to delegate and when to bind
-them, which are currently simple and conservative.
-It can also relax the disjointness of claims by allowing multiple composite sources to claim the same triple, which
-requires source selection over all claimants of that triple.
+During discovery, an engine cannot in general verify that one source alone returns every match of a join.
+Under claim semantics, an engine can delegate joins over a region as soon as it learns who claims it,
+even if the claimant lacks statements published elsewhere.
+The price is that discovering a claim can invalidate earlier answers.
+Our adaptive join algorithm integrates newly discovered composite sources into a running SteM-based plan.
+On FedShop-discovery, our implementation delivers the complete answer 1.58$\times$ sooner than
+delegating only single triple patterns, and at least 3.00$\times$ sooner than using no discovered endpoints.
+
+Our planner currently uses simple, conservative heuristics.
+Future work could develop a cost model to decide which sub-queries to delegate and when to bind them.
+Another direction is to allow multiple composite sources to claim the same triple.
+The claimants of each shared region would form a sub-federation in which the engine might again
+need traditional source selection. This raises a familiar question: when can an engine safely
+delegate a join if it may not yet have discovered all claimants?
