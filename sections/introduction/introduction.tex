@@ -8,8 +8,8 @@ Consumers discover these providers dynamically through data links, registries,
 or search, as seen in data spaces and data markets~\todo{cite}.
 AI agents add to this need, as grounding their responses and actions in current,
 attributable data often requires querying previously unseen sources.
-Without knowing the members in advance, federated engines can no longer 
-safely push joins down to the sources.
+During discovery, federated engines cannot in general verify that one source alone
+returns every match of a join.
 
 As an example, consider the graph data that thousands of web shops publish as schema.org
 markup~\todo{cite Web Data Commons}, describing products, offers, and store reviews. When an
@@ -24,8 +24,8 @@ which sub-queries each can answer, are thus known only during execution. We call
 setting \emph{runtime federation}.
 
 
-Runtime federation breaks the source-selection optimizations that make federated query
-processing pay off~\cite{schwarte2011fedx,aimonier2024fedup,wang2025accio,boisteau2026fedivers}.
+Conventional source selection for exclusive groups relies on federation-wide
+information~\cite{schwarte2011fedx,aimonier2024fedup,wang2025accio,boisteau2026fedivers}.
 Rather than downloading raw data to execute joins locally, a federated engine sends a
 sub-query as a whole to a single source whenever only that source can match its patterns,
 running joins remotely so only results cross the network~\cite{schwarte2011fedx,stolpe2015logical}.
@@ -36,8 +36,7 @@ statistics, or precomputed summaries~\cite{schwarte2011fedx,saleem2014hibiscus,a
 Even for solutions built only from triples in one region, such as statements about one
 manufacturer's products, the sources accessed so far do not in general determine whether
 one source returns exactly those solutions (Theorem~\ref{th:undetermined}).
-The engine can only fall back to sending single triple patterns to every reachable source
-and joining their answers locally.
+One fallback is to send single triple patterns to every reachable source and join their answers locally.
 
 \begin{figure}[t]
   \centering
@@ -71,8 +70,9 @@ Our central observation is that the two problems share a solution. If one source
 only accepted source for a region of the data, as a manufacturer is for the specifications
 of its products, then no other source, discovered or not, can contribute to that region. A
 sub-query over that region can therefore be delegated to that source the moment it is
-found. Authority, a question of whose statements count, provides the exact guarantee a
-federation needs to push joins down when its members are not known in advance.
+found. Completeness describes what a source holds; authority prescribes whose statements
+count. Both justify the same delegation when the source holds every triple in the region.
+Authority also permits delegation when others publish triples the source lacks.
 We formalize this observation as \emph{claim semantics}. A composite source
 that aggregates data may \emph{claim} a region of the data, while the federation setting
 decides whether those claims are admissible.
@@ -126,14 +126,17 @@ the adaptive routing machinery. Figure~\ref{fig:overview} gives an overview of o
 \begin{itemize}
   \item We formalize runtime federation and show that under standard semantics, an engine
     cannot in general verify a delegation during discovery (Section~\ref{sec:authority}).
-    We then introduce claim semantics and prove this allows correct delegation under
-    incomplete discovery. We show that any semantics guaranteeing such delegation and preserving
-    the standard answer when nothing is claimed must give up monotonicity, 
-    and that claim semantics retains the most answers among them.
-    We instantiateclaims by subject namespaces (Section~\ref{sec:claim-semantics}).
+    We introduce claim semantics and prove that it allows correct delegation under
+    incomplete discovery. We show that the resulting loss of monotonicity is unavoidable
+    if standard answers must be preserved in the absence of claims, and that among
+    compositional semantics allowing the same delegations, claim semantics retains
+    the most answers supported by the accessed data.
+    We instantiate claims by subject namespaces (Section~\ref{sec:claim-semantics}).
   \item We integrate composite sources discovered at runtime into a running SteM-based plan
-    without changing its routing table, prove that every solution is produced exactly once,
-    and extend delegated sub-queries with selective attached patterns (Section~\ref{sec:system}).
+    without changing its routing table. We prove that even with incomplete claims,
+    each final solution is produced exactly once and all other answers are invalidated
+    upon completion (Theorem~\ref{th:exactly-once}).
+    We extend delegated sub-queries with selective attached patterns (Section~\ref{sec:system}).
   \item We implement our approach in the open-source engine Comunica~\cite{taelman2018comunica}
     and evaluate it on SolidBench~\cite{taelman2023structural} and a runtime-federation version
     of FedShop~\cite{dang2023fedshop}. On FedShop, it delivers the first 10\% of the answer
