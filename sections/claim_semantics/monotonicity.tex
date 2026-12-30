@@ -62,13 +62,12 @@ $\ev{B}{G^{\alpha}_{\Dd}}$.
 \subsubsection{Necessity and Minimality}
 \label{sec:necessity}
 
-Proposition~\ref{prop:non-monotone} shows that the claim semantics gives up monotonicity.
-We now show that this is unavoidable. We consider semantics in which sources may publish
-a transformation of the data, which revert to BGP evaluation when nothing is published,
-and which guarantee delegation regardless of the data held by other sources. Such a
-semantics may have to retract earlier answers. Claims retract exactly the triples that
-delegation requires, as every such semantics excludes at least what the claim semantics
-excludes, and the claim semantics excludes no more.
+Proposition~\ref{prop:non-monotone} shows that claim semantics gives up monotonicity.
+We now show that this is unavoidable if an engine must be able to correctly delegate
+sub-queries regardless of the data held by other sources, while preserving standard
+answers whenever no accessed source has published a non-identity transformation.
+Moreover, among compositional prefix semantics allowing the same delegations, claim
+semantics retains every data-supported answer that any of them can retain.
 
 \begin{definition}[Prefix semantics]
 \label{def:prefix-semantics}
@@ -109,7 +108,7 @@ where $\Phi_H$ is the filter of Definition~\ref{def:delegation} for $B'$.
 On solutions whose triples lie in $H$, $\mathcal{S}$ thus agrees with
 the answer of $c$, as BGP evaluation does in Theorem~\ref{th:claim-delegation}.
 
-\begin{theorem}[Delegation forces retraction]
+\begin{theorem}[When delegation breaks monotonicity]
 \label{th:necessity}
 Fix a composite $c$ and a non-empty scope $H$. Suppose that in every discovery setting
 $c$ can publish a transformation guaranteeing that a conservative prefix semantics
