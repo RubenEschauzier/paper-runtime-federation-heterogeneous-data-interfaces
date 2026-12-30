@@ -86,16 +86,16 @@
 Queries over graph data increasingly span federations whose members are not known in advance, but are discovered
 while the query runs.
 % Need:         Why something needed to be done at all
-Federated engines are fast when they can push joins down to the sources, yet this is only correct if no other
-source can contribute to the delegated join.
-During discovery, an engine cannot in general verify this, as the next source it finds may hold a missing match.
+Pushing joins down to sources can speed up federated queries. During discovery, however, an engine cannot
+in general verify that one source alone returns all matches as the next source may hold a missing match.
 % Task:         What was undertaken to address the need
-We show that authority, the question of whose data count, provides the missing guarantee.
+We show how authority, the question of whose data count, can justify delegation without assuming source completeness.
 We introduce \emph{claim semantics}, under which a source that aggregates the data of others can claim a region of
 the data, so that an engine can correctly delegate joins over that region as soon as it learns the claim.
 % Object:       What the present document does or covers
-We prove that such a guarantee inherently comes at the price of possibly retracting earlier answers, and present an
-adaptive join algorithm that integrates newly discovered sources into a running query plan.
+We prove that no semantics can guarantee such delegation in every setting, preserve standard answers
+before any claim is known, and remain monotone. We present an adaptive join algorithm that integrates
+newly discovered sources into a running query plan.
 % Findings:     What the work done yielded or revealed
 On a federated e-commerce benchmark adapted to runtime discovery, our approach delivers half of the answer
 1.91$\times$ and the complete answer 1.58$\times$ sooner than delegating only single triple patterns, and the
@@ -103,8 +103,7 @@ complete answer at least 3.00$\times$ sooner than using no discovered aggregatin
 On a social network benchmark dominated by sub-second queries, which leave little room for join delegation, the
 complete answer still arrives 1.14$\times$ sooner than when delegating only single patterns.
 % Conclusion: What the findings mean for the audience
-Join pushdown, long reserved for federations that are known upfront, thus becomes possible in federations that are
-discovered at runtime.
+Claims thus let engines delegate joins over a region without first identifying all federation members.
 \end{abstract}
 
 \maketitle
@@ -132,19 +131,11 @@ discovered at runtime.
 
 \section{System Design}
 \label{sec:system}
-We now show how an engine uses Theorem~\ref{th:claim-delegation} during execution.
-The engine must ensure that the base plan and composites together produce each solution exactly
-once. We first establish this for federations in which claims are complete.
-
-\begin{assumption}[Claim completeness]
-\label{as:claim-complete}
-Every claimed triple in the reachable federation is held by its claimant:
-$G_{\Dd} \cap H_c \subseteq \dataf(c)$ for every composite $c \in \Dd$.
-\end{assumption}
-
-Claims thus exclude only redundant copies, so $G^\alpha_{\Dd} = G_{\Dd}$ and
-$G^T = G_{\Dd(T)}$ at every discovery step, and no solution needs to be retracted.
-Only Theorem~\ref{th:exactly-once} uses this assumption, and we relax it afterwards.
+We call claims \emph{complete} if $G_{\Dd} \cap H_c \subseteq \dataf(c)$ for every
+composite $c \in \Dd$. Complete claims exclude only redundant copies, so
+$G^\alpha_{\Dd} = G_{\Dd}$ and $G^T = G_{\Dd(T)}$ at every discovery step.
+Delegation then preserves standard answers without retractions. Our approach also
+handles incomplete claims by invalidating answers.
 \input{sections/system_design/adaptive_planning.tex}
 \input{sections/system_design//bound_composite_queries.tex}
 \input{sections/system_design/implementation_system.tex}
